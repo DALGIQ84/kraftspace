@@ -60,11 +60,11 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 #tgt{flex:none;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v15</b></small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v16</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt"><i></i><span>Свържи ролетката</span></button>
  <div class="meter" id="meter">—<small>мм</small></div>
- <button class="btn sm" id="setb" aria-label="Настройки">Настройки</button>
+ <button class="btn sm" id="setb" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <div id="strip"></div>
 
@@ -111,7 +111,24 @@ body.app{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:
 #phs{position:absolute;inset:0;overflow:auto;padding:12px}
 .hint{position:absolute;left:12px;top:10px;right:12px;pointer-events:none;font-size:14px;color:var(--muted);max-width:560px}
 .hint b{color:var(--fg)}
-.stage .fitb{position:absolute;right:10px;bottom:10px}
+.stage .fitb{position:absolute;right:10px;bottom:10px}.stage .panb{position:absolute;right:10px;top:10px}
+.work.open{grid-template-columns:64px minmax(0,1fr) 340px}.work:not(.open){grid-template-columns:64px minmax(0,1fr)}.work:not(.open) .insp{display:none}.work.open .panb{display:none}
+.insp .xcl{margin-left:auto;border:1px solid var(--line);background:var(--field);border-radius:6px;min-width:40px;min-height:36px;font-size:18px}
+body.app .brand span,body.app #crumb{display:none}
+body.app .top{flex-wrap:nowrap;gap:8px;min-height:52px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}
+body.app .top>#rtabs{padding:0;flex:0 1 auto;min-width:120px;max-width:34%;overflow-x:auto;gap:4px}
+body.app #rtabs .rt{border:1px solid var(--line);border-radius:6px;padding:4px 12px;min-height:38px;background:var(--field)}
+body.app #rtabs .rt.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:none}
+body.app #rtabs .sp{display:none}
+body.app .top>#modes{border:0;padding:0 0 0 8px;border-left:1px solid var(--line);flex:none;gap:2px}
+body.app #modes .sp,body.app #modes .muted{display:none}
+body.app #modes button{min-height:38px;padding:4px 10px}
+body.app .top>#strip{flex:1 1 0;min-width:90px;border:0;border-left:1px solid var(--line);background:none;padding:0 0 0 8px;min-height:0}
+body.app #strip .h{display:none}
+body.app #bt{min-height:38px;padding:4px 10px}body.app #bt span{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.app .meter{font-size:22px;min-width:86px}
+body.app #ed{grid-template-rows:minmax(0,1fr)}
+@media(max-width:1000px){body.app .top{flex-wrap:wrap}body.app .top>#strip{flex-basis:100%;order:9;border-left:0;padding-left:0}.work.open{grid-template-columns:58px minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(170px,40%)}.work:not(.open){grid-template-columns:58px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}}
 .pal{position:absolute;left:4px;top:120px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.15);width:300px}
 .pal button{border:1px solid var(--line);background:var(--field);border-radius:6px;min-height:44px;display:flex;align-items:center;gap:8px;padding:4px 8px;text-align:left;font-size:14px}
 .pal i{width:12px;height:12px;border-radius:3px;flex:none}
@@ -156,7 +173,7 @@ input.m.flash{animation:fl .6s}@keyframes fl{0%{background:#9fe0b8}}
   <nav class="rail" id="rail"></nav>
   <section class="stagecol">
    <div class="modes" id="modes"></div>
-   <div class="stage" id="stage"><canvas id="cv"></canvas><div id="v3" hidden></div><div id="phs" hidden></div><div class="hint" id="hint"></div><button class="btn sm fitb" id="fit">Побери</button></div>
+   <div class="stage" id="stage"><canvas id="cv"></canvas><div id="v3" hidden></div><div id="phs" hidden></div><div class="hint" id="hint"></div><button class="btn sm fitb" id="fit">Побери</button><button class="btn sm panb" id="panb">Панел ‹</button></div>
   </section>
   <aside class="insp" id="insp"></aside>
  </div>
@@ -582,8 +599,8 @@ $('#rail').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;cons
  setTool(t)};
 function setTool(t){S.tool=t;$('.pal')?.remove();rail();hint()}
 function modes(){const r=room();const w=S.wid&&r?.walls.find(x=>x.id===S.wid);const wn=w?r.walls.indexOf(w)+1:null;
- $('#modes').innerHTML=`<button data-m="plan" class="${S.mode==='plan'?'on':''}">План</button><button data-m="elev" class="${S.mode==='elev'?'on':''}" ${wn?'':'disabled title="Избери стена"'}>Развивка${wn?' · стена '+wn:''}</button><button data-m="3d" class="${S.mode==='3d'?'on':''}">3D</button><button data-m="photos" class="${S.mode==='photos'||S.mode==='psk'?'on':''}">Снимки</button><span class="sp"></span>${S.mode==='plan'||S.mode==='elev'?`<span class="muted" style="font-size:12.5px">два пръста – местене и мащаб</span>`:''}`}
-$('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled)return;setMode(b.dataset.m)};
+ $('#modes').innerHTML=`<button data-m="plan" class="${S.mode==='plan'?'on':''}">План</button><button data-m="elev" class="${S.mode==='elev'?'on':''}" ${wn?'':'disabled title="Избери стена"'}>Развивка${wn?' · стена '+wn:''}</button>${S.mode==='elev'&&wn?`<button data-wn="-1" title="Предишна стена">‹</button><button data-wn="1" title="Следваща стена">›</button>`:''}<button data-m="3d" class="${S.mode==='3d'?'on':''}">3D</button><button data-m="photos" class="${S.mode==='photos'||S.mode==='psk'?'on':''}">Снимки</button><span class="sp"></span>${S.mode==='plan'||S.mode==='elev'?`<span class="muted" style="font-size:12.5px">два пръста – местене и мащаб</span>`:''}`}
+$('#modes').onclick=e=>{const n=e.target.closest('[data-wn]');if(n){const r=room();const i=r.walls.findIndex(w=>w.id===S.wid),L=r.walls.length;setMode('elev',{wid:r.walls[(i+Number(n.dataset.wn)+L)%L].id});return}const b=e.target.closest('[data-m]');if(!b||b.disabled)return;setMode(b.dataset.m)};
 function setMode(m,extra={}){Object.assign(S,extra);S.mode=m;S.sel=null;setActive(null);stop3D();
  if(m==='plan')S.tool=room()?.walls.length?'sel':'wall';else if(m==='elev'||m==='psk')S.tool='sel';refresh()}
 function hint(){const h=$('#hint');const r=room();if(!r||S.mode==='3d'||S.mode==='photos'){h.innerHTML='';return}let t='';
@@ -594,6 +611,10 @@ function hint(){const h=$('#hint');const r=room();if(!r||S.mode==='3d'||S.mode==
  if(S.mode==='elev'&&S.tool==='sel'&&!r.els.some(e=>e.wall===S.wid))t='Развивка на стената. С „Елемент“ сложи контакт, тръба, прозорец… и мери от левия ъгъл и от пода.';
  if(S.mode==='psk'&&S.tool==='sel')t='Избери „Размер“ и изтегли линия върху снимката.';
  h.innerHTML=t}
+function compactBars(on){const top=$('.top'),bt=$('#bt'),rt=$('#rtabs'),md=$('#modes'),st=$('#strip');
+ if(on){top.insertBefore(rt,$('#crumb'));top.insertBefore(md,$('#crumb'));top.insertBefore(st,bt)}
+ else{top.after(st);$('#ed').prepend(rt);$('.stagecol').prepend(md)}}
+$('#panb').onclick=()=>{S.pin=true;renderInsp()};
 function rtabs(){const p=S.project;$('#rtabs').innerHTML=p.rooms.map(r=>`<button class="rt ${r.id===S.rid?'on':''}" data-r="${r.id}">${esc(r.name)}</button>`).join('')+`<button class="btn sm" id="addr">＋ Стая</button><span class="sp"></span><button class="btn sm" id="pinfo">Обект</button><button class="btn sm" id="prep">Отчет</button>`;}
 $('#rtabs').onclick=async e=>{const b=e.target.closest('[data-r]');if(b){if(b.dataset.r===S.rid)return;S.rid=b.dataset.r;S.wid=null;setMode('plan');return}
  if(e.target.closest('#addr')){addRoom();return}if(e.target.closest('#pinfo')){projectDlg();return}if(e.target.closest('#prep')){openReport()}};
@@ -629,7 +650,7 @@ function renderInsp(){const r=room(),el=$('#insp');setActive(null);if(!r){el.inn
   <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="prevw">‹ Стена ${(i-1+r.walls.length)%r.walls.length+1}</button><button class="btn" id="nextw">Стена ${(i+1)%r.walls.length+1} ›</button><label class="btn file">Снимка на стената<input type="file" accept="image/*" capture="environment" id="wph"></label></div>`}
  else if(S.mode==='psk'){const k=r.psk.find(q=>q.id===S.pskid);x=`<h3>Снимка с размери</h3><label class="f">Име${ti(k,'name')}</label><div class="muted" style="font-size:13px">„Размер“ – изтегли линия върху снимката, после мери.</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="bkph">‹ Към снимките</button><button class="btn sure" id="delk">Изтрий</button></div>`}
  else x=roomPanel(r,G);
- el.innerHTML=x;bindInsp()}
+ el.innerHTML=x;const op=S.pin||(!!h&&S.mode!=='3d'&&S.mode!=='photos');const wk=$('.work');if(wk.classList.contains('open')!==op){wk.classList.toggle('open',op)}const h3=$('#insp h3');if(h3)h3.insertAdjacentHTML('beforeend','<button class="xcl" id="xcl" title="Скрий панела">×</button>');bindInsp()}
 function elList(r,w){const E=r.els.filter(e=>e.wall===w.id);if(!E.length)return'';return`<div><p class="cap">По стената</p><div class="ellist">${E.map(e=>{const t=TYPES[e.type]||TYPES.other;return`<button data-sel="${e.id}"><i style="background:${t.c}"></i>${t.n}<span>${t.pt?(t.round?'⌀'+fmt(e.w)+' · ':'')+fmt(e.x)+' / h'+fmt(e.y):fmt(e.w)+'×'+fmt(e.h)}</span></button>`}).join('')}</div></div>`}
 function roomPanel(r,G){const n=r.walls.length;const cl=!n?'':!r.closed&&r.open?`<div class="close ok">Отворена стая – ${n} стени, без стена между жълтите точки.</div>`:!r.closed?`<div class="close">Стаята не е затворена – ${n} стени.</div>`:!G.known?`<div class="close">Мери стените: ${G.ws.filter(x=>!x.meas).map(x=>x.n).join(', ')}.</div>`:G.gap<=10?`<div class="close ok">Стаята се затваря – разлика ${R(G.gap)} мм.</div>`:`<div class="close">Стаята не се затваря с ${R(G.gap)} мм – провери размер или ъгъл. Реалните ъгли рядко са точно 90°.</div>`;
  return`<h3>${esc(r.name)}</h3><div class="g2"><label class="f">Име${ti(r,'name')}</label><label class="f">Височина на стаята${mi(r,'height','височина на стаята')}</label></div>${cl}
@@ -638,6 +659,7 @@ function roomPanel(r,G){const n=r.walls.length;const cl=!n?'':!r.closed&&r.open?
  ${n?`<div><p class="cap">Стени</p><div class="ellist">${G.ws.map(x=>`<button data-wsel="${x.w.id}"><span class="num" style="min-width:24px;height:24px;font-size:13px">${x.n}</span>${r.els.filter(e=>e.wall===x.w.id).length?r.els.filter(e=>e.wall===x.w.id).length+' елем.':''}<span style="color:${x.meas?'':'var(--mark)'}">${x.meas?R(x.L):'не е мерена'}</span></button>`).join('')}</div></div>`:''}
  <div style="display:flex;gap:6px;flex-wrap:wrap">${n?'<button class="btn" id="redraw">Изчисти стените</button>':''}<button class="btn sure" id="delr">Изтрий помещението</button></div>`}
 function bindInsp(){const r=room();const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f};
+ on('xcl',()=>{S.pin=false;S.sel=null;setActive(null);renderInsp();drawSoon()});
  on('toel',()=>{const id=S.sel.k==='wall'?S.sel.id:S.reg.get(S.sel.id).wall;setMode('elev',{wid:id})});
  on('delw',()=>{eraseWall(r,S.reg.get(S.sel.id));refresh()});
  on('dele',()=>{remove(S.sel);refresh()});on('deli',()=>{remove(S.sel);refresh()});
@@ -731,7 +753,7 @@ async function show3D(){const r=room();const host=$('#v3');stop3D();host.innerHT
  V3=()=>{ro.disconnect();ctl.dispose();ren.dispose();scene.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}})}}
 
 /* =================== ОБЕКТИ =================== */
-async function showList(){S.screen='list';document.body.classList.remove('app');stop3D();$('#ed').hidden=true;$('#rep').hidden=true;const m=$('#list');m.hidden=false;crumb();
+async function showList(){S.screen='list';document.body.classList.remove('app');compactBars(false);stop3D();$('#ed').hidden=true;$('#rep').hidden=true;const m=$('#list');m.hidden=false;crumb();
  const all=(await dbAll('projects')).sort((a,b)=>(b.updated||0)-(a.updated||0));const q=S.q.toLowerCase();const L=all.filter(p=>!q||[p.client,p.address,p.designer,p.phone].join(' ').toLowerCase().includes(q));
  m.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h1 class="h1">Обекти</h1><button class="btn primary" id="np">＋ Нов обект</button></div>
  <input class="t" id="q" placeholder="Търси по клиент, адрес, дизайнер…" value="${esc(S.q)}" style="margin-bottom:12px">
@@ -744,7 +766,7 @@ function thumb(c,r){const d=2;c.width=96*d;c.height=86*d;const x=c.getContext('2
  const b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];const s=Math.min((c.width-24)/Math.max(b[2]-b[0],1),(c.height-24)/Math.max(b[3]-b[1],1));
  x.setTransform(s,0,0,s,c.width/2-(b[0]+b[2])/2*s,c.height/2-(b[1]+b[3])/2*s);x.strokeStyle=css('--wall');x.lineWidth=5/s;x.lineCap='square';x.beginPath();G.ws.forEach((q,i)=>{if(!i)x.moveTo(...q.p0);x.lineTo(...q.p1)});x.stroke()}
 async function openProject(id){S.project=await dbGet('projects',id);if(!S.project){showList();return}buildReg();S.screen='edit';S.rid=S.project.rooms[0]?.id||null;S.wid=null;S.mode='plan';S.views={};
- $('#list').hidden=true;$('#rep').hidden=true;$('#ed').hidden=false;document.body.classList.add('app');rtabs();crumb();S.tool=room()?.walls.length?'sel':'wall';refresh();try{history.pushState({s:'edit'},'')}catch(e){}
+ $('#list').hidden=true;$('#rep').hidden=true;$('#ed').hidden=false;document.body.classList.add('app');compactBars(true);rtabs();crumb();S.tool=room()?.walls.length?'sel':'wall';refresh();try{history.pushState({s:'edit'},'')}catch(e){}
  if(!S.project.rooms.length&&S.project.client)addRoom()}
 function projectDlg(isNew){const p=S.project;dbAll('projects').then(all=>{const des=[...new Set(all.map(x=>x.designer).filter(Boolean))];
  modal(`<h3 style="margin-top:0">${isNew?'Нов обект':'Обект'}</h3><div class="g2"><label class="f">Клиент${ti(p,'client','Име')}</label><label class="f">Телефон${ti(p,'phone')}</label><label class="f">Адрес${ti(p,'address')}</label><label class="f">Дизайнер<input class="t" list="dsl" data-id="${p.id}" data-f="designer" value="${esc(p.designer)}"></label><label class="f">Дата<input class="t" type="date" data-id="${p.id}" data-f="date" value="${esc(p.date)}"></label></div><datalist id="dsl">${des.map(d=>`<option value="${esc(d)}">`).join('')}</datalist>
@@ -754,12 +776,12 @@ function projectDlg(isNew){const p=S.project;dbAll('projects').then(all=>{const 
   $('#pok').onclick=()=>{closeModal();crumb();if(!p.rooms.length)addRoom()};$('#pexp').onclick=()=>exportData([p]);
   $('#pdel').onclick=async()=>{if(!await ask(`Да изтрия ли „${p.client||'обекта'}“ със всички размери и снимки?`,'Изтрий'))return;for(const ph of await photosOf(p.id))await dbDel('photos',ph.id);await dbDel('projects',p.id);S.project=null;showList()}})})}
 $('#home').onclick=()=>{if(S.screen!=='list')showList()};
-addEventListener('popstate',()=>{if(S.screen==='report'){S.screen='edit';$('#rep').hidden=true;$('#ed').hidden=false;document.body.classList.add('app');crumb();refresh()}else if(S.screen==='edit')showList()});
+addEventListener('popstate',()=>{if(S.screen==='report'){S.screen='edit';$('#rep').hidden=true;$('#ed').hidden=false;document.body.classList.add('app');compactBars(true);crumb();refresh()}else if(S.screen==='edit')showList()});
 
 /* =================== ОТЧЕТ =================== */
 function renderTo(fn,b,W,H,pad=30){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);const w=Math.max(b[2]-b[0],1),h=Math.max(b[3]-b[1],1);const s=Math.min((W-2*pad)/w,(H-2*pad)/h);
  x.setTransform(s,0,0,s,W/2-(b[0]+w/2)*s,H/2-(b[1]+h/2)*s);fn(x,{k:1/s*Math.max(2,W/650),P:LIGHT,sel:null,act:null});return c.toDataURL('image/png')}
-async function openReport(){S.screen='report';document.body.classList.remove('app');stop3D();$('#ed').hidden=true;const m=$('#rep');m.hidden=false;crumb();try{history.pushState({s:'rep'},'')}catch(e){}m.innerHTML='<p class="muted">Подготовка…</p>';
+async function openReport(){S.screen='report';document.body.classList.remove('app');compactBars(false);stop3D();$('#ed').hidden=true;const m=$('#rep');m.hidden=false;crumb();try{history.pushState({s:'rep'},'')}catch(e){}m.innerHTML='<p class="muted">Подготовка…</p>';
  const p=S.project;const ph=await photosOf(p.id);let h='';
  for(const r of p.rooms){const G=geo(r);let planImg='';if(G.ws.length){const xs=[],ys=[];G.ws.forEach(q=>{xs.push(q.p0[0],q.p1[0]);ys.push(q.p0[1],q.p1[1])});r.dims.forEach(d=>{xs.push(d.a[0],d.b[0]);ys.push(d.a[1],d.b[1])});const s=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))*.12;planImg=renderTo((x,o)=>drawPlan(x,r,o),[Math.min(...xs)-s,Math.min(...ys)-s,Math.max(...xs)+s,Math.max(...ys)+s],1400,1000)}
   const H0=H_(r);const wallPages=G.ws.map(gw=>{const W=1800,Ht=1000;const img=renderTo((x,o)=>drawElev(x,r,gw.w.id,o),[-380,-H0-300,gw.L+90,330],W,Ht,30);
