@@ -60,7 +60,7 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 #tgt{flex:none;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v12</b></small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v13</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt"><i></i><span>Свържи ролетката</span></button>
  <div class="meter" id="meter">—<small>мм</small></div>
@@ -178,7 +178,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* ---------- елементи ---------- */
 const TYPES={
  door:{n:'Врата',s:'В',c:'#9a6a3a',f:['x','w','h'],floor:1,cut:1,def:{w:900,h:2050}},
- doorwin:{n:'Врата-прозорец',s:'ВП',c:'#2a7a9e',f:['x','w','h'],floor:1,cut:1,def:{w:900,h:2200}},
+ doorwin:{n:'Врата-прозорец (тераса)',s:'ВП',c:'#2a7a9e',f:['x','w','h','dw','y'],floor:1,cut:1,def:{w:2000,h:2200,dw:800,y:900},lbl:{w:'Обща ширина',h:'Височина',dw:'Ширина на вратата',y:'Прозорецът от пода'}},
  window:{n:'Прозорец',s:'П',c:'#2f8fd0',f:['x','w','h','y'],cut:1,def:{w:1200,h:1400,y:900}},
  niche:{n:'Ниша',s:'Н',c:'#8c8475',f:['x','w','h','y','d'],cut:1,def:{w:600,h:600,y:1000,d:200}},
  column:{n:'Колона / чупка',s:'Кл',c:'#6d7a82',f:['x','w','d','h'],floor:1,def:{w:400,d:300},lbl:{d:'Издадена с',h:'Височина (празно = до тавана)'}},
@@ -359,6 +359,7 @@ function ev(e,f){const t=TYPES[e.type]||TYPES.other;const v=num(e[f]);if(v!=null
 function elPos(e,gw,G){const t=TYPES[e.type]||TYPES.other;const wR=t.pt?0:ev(e,'w');const wd=wR/G.sc;let a0;const x=num(e.x);
  if(x!=null){const xd=x/G.sc;a0=G.cw?xd:gw.Ld-xd-wd}else a0=(e.pf??.4)*gw.Ld;
  const uR=G.cw?a0*G.sc:(gw.Ld-a0-wd)*G.sc;return{a0,wd,wR,uR}}
+function dwParts(e){const W=ev(e,'w'),dw=Math.min(ev(e,'dw'),W);const L=e.side==='R'?W-dw:0;return{W,dw,dL:L,wL:e.side==='R'?0:dw,ww:W-dw,y:ev(e,'y'),h:ev(e,'h')}}
 function setPfFromU(e,gw,G,u){const t=TYPES[e.type]||TYPES.other;const wd=(t.pt?0:ev(e,'w'))/G.sc;const ud=u/G.sc;const a0=G.cw?ud:gw.Ld-ud-wd;e.pf=gw.Ld?clamp(a0/gw.Ld,-.2,1.2):0}
 
 /* ---------- изправяне на линия с пръст ---------- */
@@ -457,14 +458,19 @@ function drawElPlan(c,e,gw,G,o){const{k,P}=o;const t=TYPES[e.type]||TYPES.other;
  c.lineWidth=1.6*k;c.strokeStyle=col;
  if(e.type==='door'){c.strokeStyle=P.floor;c.lineWidth=12.5*k;c.beginPath();c.moveTo(...A);c.lineTo(...B);c.stroke();c.strokeStyle=col;c.lineWidth=2*k;const tip=In(A,wd);c.beginPath();c.moveTo(...A);c.lineTo(...tip);c.stroke();
   c.setLineDash([5*k,4*k]);c.beginPath();const a1=Math.atan2(tip[1]-A[1],tip[0]-A[0]),a2=Math.atan2(B[1]-A[1],B[0]-A[0]);let da=nAng((a2-a1)/D2R)*D2R;c.arc(A[0],A[1],wd,a1,a1+da,da<0);c.stroke();c.setLineDash([])}
- else if(e.type==='doorwin'){c.strokeStyle=P.floor;c.lineWidth=12.5*k;c.beginPath();c.moveTo(...A);c.lineTo(...B);c.stroke();c.strokeStyle=col;c.lineWidth=1.6*k;for(const m of[-4,4]){c.beginPath();c.moveTo(...In(A,m*k));c.lineTo(...In(B,m*k));c.stroke()}const tip=In(A,wd);c.lineWidth=2*k;c.beginPath();c.moveTo(...A);c.lineTo(...tip);c.stroke();c.setLineDash([5*k,4*k]);c.beginPath();const a1=Math.atan2(tip[1]-A[1],tip[0]-A[0]),a2=Math.atan2(B[1]-A[1],B[0]-A[0]);const da=nAng((a2-a1)/D2R)*D2R;c.arc(A[0],A[1],wd,a1,a1+da,da<0);c.stroke();c.setLineDash([])}
+ else if(e.type==='doorwin'){const q=dwParts(e),sc=G.sc;const at=fl=>{const ud=fl/sc;const a=G.cw?a0+ud:a0+wd-ud;return[gw.p0[0]+dx*a,gw.p0[1]+dy*a]};
+  c.strokeStyle=P.floor;c.lineWidth=12.5*k;c.beginPath();c.moveTo(...A);c.lineTo(...B);c.stroke();
+  const D0=at(q.dL),D1=at(q.dL+q.dw),W0=at(q.wL),W1=at(q.wL+q.ww);c.strokeStyle=col;c.lineWidth=1.6*k;
+  if(q.ww>0){for(const m of[-5,0,5]){c.beginPath();c.moveTo(...In(W0,m*k));c.lineTo(...In(W1,m*k));c.stroke()}}
+  const dl=hyp(D1[0]-D0[0],D1[1]-D0[1]);if(dl>0){const tip=In(D0,dl);c.lineWidth=2*k;c.beginPath();c.moveTo(...D0);c.lineTo(...tip);c.stroke();c.setLineDash([5*k,4*k]);c.beginPath();const a1=Math.atan2(tip[1]-D0[1],tip[0]-D0[0]),a2=Math.atan2(D1[1]-D0[1],D1[0]-D0[0]);const da=nAng((a2-a1)/D2R)*D2R;c.arc(D0[0],D0[1],dl,a1,a1+da,da<0);c.stroke();c.setLineDash([])}
+  c.lineWidth=1.6*k;for(const p of[A,B,D0,D1]){c.beginPath();c.moveTo(...In(p,-6*k));c.lineTo(...In(p,6*k));c.stroke()}}
  else if(e.type==='window'){c.strokeStyle=P.floor;c.lineWidth=12.5*k;c.beginPath();c.moveTo(...A);c.lineTo(...B);c.stroke();c.strokeStyle=col;c.lineWidth=1.6*k;for(const m of[-5,0,5]){c.beginPath();c.moveTo(...In(A,m*k));c.lineTo(...In(B,m*k));c.stroke()}c.beginPath();c.moveTo(...In(A,-6*k));c.lineTo(...In(A,6*k));c.moveTo(...In(B,-6*k));c.lineTo(...In(B,6*k));c.stroke()}
  else if(e.type==='niche'){c.setLineDash([5*k,3*k]);c.beginPath();c.moveTo(...A);c.lineTo(...In(A,-dd));c.lineTo(...In(B,-dd));c.lineTo(...B);c.stroke();c.setLineDash([])}
  else if(t.pt){const p=In([(A[0]+B[0])/2,(A[1]+B[1])/2],17*k);c.fillStyle=col;c.beginPath();c.arc(p[0],p[1],10*k,0,7);c.fill();label(c,t.s,p[0],p[1]+.5*k,o,{bg:false,col:'#fff',size:10,bold:700});
   label(c,(t.round?'⌀'+fmt(ev(e,'w'))+' ':'')+'h'+fmt(ev(e,'y')),p[0]+nx*(t.round?34:22)*k,p[1]+ny*(t.round?34:22)*k,o,{size:11,col:num(e.y)==null?P.mut:P.fg,font:'IBM Plex Mono, monospace',bold:500});return}
  else{const dep=e.type==='vent'?4*k:Math.max(dd,6*k);const q=[In(A,6*k),In(B,6*k),In(B,6*k+dep),In(A,6*k+dep)];c.fillStyle=col;c.globalAlpha=.25;c.beginPath();q.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fill();c.globalAlpha=1;c.stroke()}
  const mid=In([(A[0]+B[0])/2,(A[1]+B[1])/2],(e.type==='door'||e.type==='doorwin'?wd*.45:Math.max(dd,8*k)+20*k));let ang=Math.atan2(dy,dx);if(ang>Math.PI/2+.01||ang<-Math.PI/2-.01)ang+=Math.PI;
- const tx=fmt(ev(e,'w'))+(t.f.includes('h')?'×'+(ev(e,'h')==null?'↥':fmt(ev(e,'h'))):'')+(t.f.includes('y')?' h'+fmt(ev(e,'y')):'');label(c,tx,mid[0],mid[1],o,{rot:ang,size:11,col:num(e.w)==null?P.mut:col===P.acc?P.fg:col,font:'IBM Plex Mono, monospace',bold:500})}
+ const tx=e.type==='doorwin'?`${fmt(ev(e,'w'))}×${fmt(ev(e,'h'))} · вр.${fmt(ev(e,'dw'))}`:fmt(ev(e,'w'))+(t.f.includes('h')?'×'+(ev(e,'h')==null?'↥':fmt(ev(e,'h'))):'')+(t.f.includes('y')?' h'+fmt(ev(e,'y')):'');label(c,tx,mid[0],mid[1],o,{rot:ang,size:11,col:num(e.w)==null?P.mut:col===P.acc?P.fg:col,font:'IBM Plex Mono, monospace',bold:500})}
 function elAnchor(e,gw,G,k){const{a0,wd}=elPos(e,gw,G);const t=TYPES[e.type]||TYPES.other;const m=a0+wd/2;const off=t.pt?17*k:(e.type==='door'||e.type==='doorwin')?wd*.3:14*k;return[gw.p0[0]+gw.d[0]*m+gw.inn[0]*off,gw.p0[1]+gw.d[1]*m+gw.inn[1]*off]}
 
 /* ---------- развивка ---------- */
@@ -482,6 +488,9 @@ function drawElev(c,r,wid,o){const{k,P}=o;const G=geo(r);const gw=G.ws.find(x=>x
   if(q.t.pt){if(q.t.round){const rr=ev(q.e,'w')/2;c.fillStyle=col;c.globalAlpha=.3;c.beginPath();c.arc(q.u,-q.y,rr,0,7);c.fill();c.globalAlpha=1;c.strokeStyle=col;c.lineWidth=(sel||tg?3:2)*k;c.beginPath();c.arc(q.u,-q.y,rr,0,7);c.stroke();c.lineWidth=1*k;c.beginPath();c.moveTo(q.u-rr*.6,-q.y);c.lineTo(q.u+rr*.6,-q.y);c.moveTo(q.u,-q.y-rr*.6);c.lineTo(q.u,-q.y+rr*.6);c.stroke()}else{c.fillStyle=col;c.beginPath();c.arc(q.u,-q.y,11*k,0,7);c.fill();label(c,q.t.s,q.u,-q.y+.5*k,o,{bg:false,col:'#fff',size:10,bold:700})}
    c.setLineDash([3*k,3*k]);c.strokeStyle=P.mut;c.lineWidth=1*k;c.beginPath();c.moveTo(q.u,-q.y+12*k);c.lineTo(q.u,0);c.moveTo(q.u-12*k,-q.y);c.lineTo(0,-q.y);c.stroke();c.setLineDash([]);
    label(c,(q.t.round?`⌀${R(ev(q.e,'w'))} · `:'')+`${R(q.u)} / h${R(q.y)}`,q.u,-q.y-(q.t.round?ev(q.e,'w')/2+16*k:22*k),o,{size:11,col:num(q.e.x)==null||num(q.e.y)==null?P.mut:P.fg,font:'IBM Plex Mono, monospace',bold:500});continue}
+  if(q.e.type==='doorwin'){const p=dwParts(q.e);c.strokeStyle=col;c.lineWidth=(sel||tg?3:2)*k;c.fillStyle=col;c.globalAlpha=.25;c.fillRect(q.u+p.dL,-p.h,p.dw,p.h);c.fillRect(q.u+p.wL,-p.h,p.ww,p.h-p.y);c.globalAlpha=1;c.strokeRect(q.u+p.dL,-p.h,p.dw,p.h);if(p.ww>0)c.strokeRect(q.u+p.wL,-p.h,p.ww,p.h-p.y);
+   label(c,'врата '+R(p.dw)+'×'+R(p.h),q.u+p.dL+p.dw/2,-p.h/2,o,{size:12});if(p.ww>0){label(c,'прозорец '+R(p.ww)+'×'+R(p.h-p.y),q.u+p.wL+p.ww/2,-(p.h+p.y)/2,o,{size:12});dimV(q.u+p.wL+p.ww/2,0,-p.y,String(R(p.y)),num(q.e.y)==null?P.mut:P.fg)}
+   const mc=num(q.e.x)==null?P.mut:P.fg;if(q.u>1)dimH(0,q.u,-p.h-14*k,fmt(R(q.u)),mc);continue}
   c.fillStyle=col;c.globalAlpha=q.e.type==='window'?.22:.3;c.fillRect(q.u,-q.y-q.h,q.w,q.h);c.globalAlpha=1;c.strokeStyle=col;c.lineWidth=(sel||tg?3:2)*k;c.strokeRect(q.u,-q.y-q.h,q.w,q.h);
   label(c,q.t.n+' '+R(q.w)+'×'+R(q.h),q.u+q.w/2,-q.y-q.h/2,o,{size:12,col:P.fg});
   const mc=num(q.e.x)==null?P.mut:P.fg;if(q.u>1)dimH(0,q.u,-q.y-q.h/2+16*k,String(R(q.u)),mc);if(q.y>1)dimV(q.u+q.w/2,0,-q.y,String(R(q.y)),num(q.e.y)==null?P.mut:P.fg)}
@@ -605,7 +614,7 @@ function renderInsp(){const r=room(),el=$('#insp');setActive(null);if(!r){el.inn
   x=`<h3><i style="width:14px;height:14px;border-radius:3px;background:${t.c}"></i>${t.n}<span class="muted" style="font-size:14px;font-weight:400">· стена ${wi}</span></h3>
   <label class="f">Вид<select data-id="${e.id}" data-f="type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===e.type?'selected':''}>${v.n}</option>`).join('')}</select></label>
   <div class="g2">${t.f.map(f=>`<label class="f">${flab(t,f)}${mi(e,f,t.n+' · '+flab(t,f).toLowerCase())}</label>`).join('')}</div>
-  <div class="muted" style="font-size:12.5px">„От левия ъгъл“ – застанал в стаята с лице към стената.</div>
+  ${e.type==='doorwin'?`<label class="f">Вратата е<select data-id="${e.id}" data-f="side"><option value="L" ${e.side!=='R'?'selected':''}>отляво</option><option value="R" ${e.side==='R'?'selected':''}>отдясно</option></select></label>`:''}<div class="muted" style="font-size:12.5px">„От левия ъгъл“ – застанал в стаята с лице към стената.</div>
   <label class="f">Бележка${ti(e,'note','напр. двоен, студена/топла')}</label>
   <div style="display:flex;gap:6px;flex-wrap:wrap">${S.mode==='plan'?'<button class="btn" id="toel">Развивка на стената</button>':''}<button class="btn sure" id="dele">Изтрий</button></div>`}
  else if(h?.k==='dim'){const d=S.reg.get(h.id);x=`<h3>Размер</h3><label class="f">Стойност${mi(d,'v','размер')}</label><label class="f">Описание${ti(d,'lb','напр. до тръбата')}</label><button class="btn sure" id="deli">Изтрий</button>`}
@@ -684,7 +693,7 @@ async function show3D(){const r=room();const host=$('#v3');stop3D();host.innerHT
   grp.matrix.makeBasis(new THREE.Vector3(dx,0,dy),new THREE.Vector3(0,1,0),new THREE.Vector3(-dy,0,dx)).setPosition(q.P0[0]*sc*K,0,q.P0[1]*sc*K);
   const ext=t=>t>0&&t<179?T*Math.tan(t*D2R/2):0;const u0=-ext(q.tS),u1=L+ext(q.tE);
   const E=elevEls(r,gw,G).map(o=>({...o,u:o.u*K,w:o.w*K,h:o.h*K,y:o.y*K,d:(num(o.e.d)??o.t.def.d??0)*K}));
-  const cut=E.filter(o=>o.t.cut&&o.w>0&&o.h>0);const pts=[[u0,0]];
+  const cut=E.filter(o=>o.t.cut&&o.w>0&&o.h>0&&o.e.type!=='doorwin');for(const o of E.filter(o=>o.e.type==='doorwin')){const p=dwParts(o.e);cut.push({t:{floor:1},u:o.u+p.dL*K,w:p.dw*K,h:p.h*K,y:0});if(p.ww>0)cut.push({t:{floor:0},u:o.u+p.wL*K,w:p.ww*K,y:p.y*K,h:(p.h-p.y)*K})}const pts=[[u0,0]];
   cut.filter(o=>o.t.floor).sort((a,b)=>a.u-b.u).forEach(o=>{const x0=Math.max(u0+.01,o.u),x1=Math.min(u1-.01,o.u+o.w),y1=Math.min(H-.01,o.h);if(x1>x0+.01)pts.push([x0,0],[x0,y1],[x1,y1],[x1,0])});
   pts.push([u1,0],[u1,H],[u0,H]);const shape=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));
   cut.filter(o=>!o.t.floor).forEach(o=>{const x0=Math.max(.01,o.u),x1=Math.min(L-.01,o.u+o.w),y0=Math.max(.01,o.y),y1=Math.min(H-.01,o.y+o.h);if(x1>x0&&y1>y0)shape.holes.push(new THREE.Path([new THREE.Vector2(x0,y0),new THREE.Vector2(x1,y0),new THREE.Vector2(x1,y1),new THREE.Vector2(x0,y1)]))});
@@ -692,7 +701,9 @@ async function show3D(){const r=room();const host=$('#v3');stop3D();host.innerHT
   for(const o of E){let m=null;const cx=o.u+o.w/2;
    switch(o.e.type){
     case'door':m=box(o.w-.02,o.h-.01,.04,0x9a6a3a,.9);m.position.set(cx,o.h/2,-T/2);break;
-    case'doorwin':{m=box(o.w-.02,o.h-.01,.01,0x9fd3f5,.35);m.position.set(cx,o.h/2,-T/2);const fr=0xffffff;for(const[w_,h_,x_,y_]of[[o.w,.06,cx,o.h-.03],[.06,o.h,o.u+.03,o.h/2],[.06,o.h,o.u+o.w-.03,o.h/2],[o.w,.08,cx,.04]]){const f=box(w_,h_,.07,fr);f.position.set(x_,y_,-T/2);grp.add(f)}break}
+    case'doorwin':{const p=dwParts(o.e);const du=o.u+p.dL*K,dw=p.dw*K,hh=p.h*K;m=box(dw-.04,hh-.02,.01,0x9fd3f5,.35);m.position.set(du+dw/2,hh/2,-T/2);
+     for(const[w_,h_,x_,y_]of[[dw,.06,du+dw/2,hh-.03],[.06,hh,du+.03,hh/2],[.06,hh,du+dw-.03,hh/2]]){const f=box(w_,h_,.07,0xffffff);f.position.set(x_,y_,-T/2);grp.add(f)}
+     if(p.ww>0){const wu=o.u+p.wL*K,ww=p.ww*K,yy=p.y*K;const g=box(ww,hh-yy,.01,0x9fd3f5,.35);g.position.set(wu+ww/2,yy+(hh-yy)/2,-T/2);grp.add(g);const sl=box(ww+.04,.02,.14,0xffffff);sl.position.set(wu+ww/2,yy,-.03);grp.add(sl)}break}
     case'window':{m=box(o.w,o.h,.01,0x9fd3f5,.35);m.position.set(cx,o.y+o.h/2,-T/2);const sl=box(o.w+.06,.02,.14,0xffffff);sl.position.set(cx,o.y,-.03);grp.add(sl);break}
     case'niche':m=box(o.w,o.h,.01,0xd8d2c8);m.position.set(cx,o.y+o.h/2,-(o.d||T));break;
     case'column':{const dd=o.d||.1;m=box(o.w,o.h,dd,0xd6cfc3);m.position.set(cx,o.h/2,dd/2);break}
@@ -701,7 +712,7 @@ async function show3D(){const r=room();const host=$('#v3');stop3D();host.innerHT
     case'water':case'drain':{const rr=o.e.type==='water'?.02:.05;m=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,.08,20),mat(o.e.type==='water'?0x1d6fd1:0x666c75));m.rotation.x=Math.PI/2;m.position.set(o.u,o.y,.04);break}
     case'vent':{const rr=ev(o.e,'w')/2*K;m=new THREE.Mesh(new THREE.CylinderGeometry(rr+.012,rr+.012,.012,40),mat(0xb9c2ca));m.rotation.x=Math.PI/2;m.position.set(o.u,o.y,.006);const hole=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,.016,40),mat(0x4b5563));hole.rotation.x=Math.PI/2;hole.position.set(o.u,o.y,.006);grp.add(hole);break}
     default:{const dd=o.d||.02;m=box(o.w,o.h,dd,0x8e44ad,.8);m.position.set(cx,o.y+o.h/2,dd/2)}}
-   if(m)grp.add(m);const tx=o.t.pt?`${o.t.n}${o.t.round?' ⌀'+fmt(ev(o.e,'w')):''} h${fmt(o.y/K)}`:`${fmt(o.w/K)} × ${fmt(o.h/K)}`+(o.t.floor||!o.y?'':` · h${fmt(o.y/K)}`);
+   if(m)grp.add(m);const tx=o.e.type==='doorwin'?`${fmt(o.w/K)}×${fmt(o.h/K)} · врата ${fmt(ev(o.e,'dw'))}`:o.t.pt?`${o.t.n}${o.t.round?' ⌀'+fmt(ev(o.e,'w')):''} h${fmt(o.y/K)}`:`${fmt(o.w/K)} × ${fmt(o.h/K)}`+(o.t.floor||!o.y?'':` · h${fmt(o.y/K)}`);
    const lb=lab(tx);lb.position.set(o.t.pt?o.u:cx,o.t.pt?o.y+.1:o.y+o.h/2,.18);grp.add(lb)}
   const wl=lab(`${gw.n} · ${gw.meas?R(gw.L):'~'+R(gw.L)}`,gw.meas?'#1a2227':'#e8590c');wl.position.set(L/2,.08,.35);grp.add(wl);
   scene.add(grp);const mp=[(gw.p0[0]+gw.p1[0])/2*sc*K,(gw.p0[1]+gw.p1[1])/2*sc*K];groups.push({grp,mid:new THREE.Vector3(mp[0],H/2,mp[1]),n:new THREE.Vector3(-dy,0,dx)})}
@@ -750,7 +761,7 @@ async function openReport(){S.screen='report';document.body.classList.remove('ap
  for(const r of p.rooms){const G=geo(r);let planImg='';if(G.ws.length){const xs=[],ys=[];G.ws.forEach(q=>{xs.push(q.p0[0],q.p1[0]);ys.push(q.p0[1],q.p1[1])});r.dims.forEach(d=>{xs.push(d.a[0],d.b[0]);ys.push(d.a[1],d.b[1])});const s=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))*.12;planImg=renderTo((x,o)=>drawPlan(x,r,o),[Math.min(...xs)-s,Math.min(...ys)-s,Math.max(...xs)+s,Math.max(...ys)+s],1400,1000)}
   const elevs=G.ws.filter(gw=>r.els.some(e=>e.wall===gw.w.id)||gw.w.ed.length||gw.w.ep.length).map(gw=>`<figure style="margin:0"><img src="${renderTo((x,o)=>drawElev(x,r,gw.w.id,o),[-450,-H_(r)-250,gw.L+150,450],1400,Math.min(900,R(1400*(H_(r)+700)/(gw.L+600))))}"><figcaption class="muted" style="font-size:13px">Развивка · стена ${gw.n}</figcaption></figure>`).join('');
   const walls=G.ws.map(gw=>`<tr><td>${gw.n}</td><td class="n">${gw.meas?R(gw.L):'~'+R(gw.L)+' (не е мерена)'}</td><td class="n">${gw.n>1||r.closed?R(gw.tPrev)+'°':''}</td><td>${esc(gw.w.notes)}</td></tr>`).join('');
-  const els=G.ws.flatMap(gw=>r.els.filter(e=>e.wall===gw.w.id).map(e=>{const t=TYPES[e.type]||TYPES.other;return`<tr><td>${gw.n}</td><td>${t.n}</td>${['x','w','h','y','d'].map(f=>`<td class="n">${t.f.includes(f)?fmt(e[f]):''}</td>`).join('')}<td>${esc(e.note)}</td></tr>`})).join('');
+  const els=G.ws.flatMap(gw=>r.els.filter(e=>e.wall===gw.w.id).map(e=>{const t=TYPES[e.type]||TYPES.other;return`<tr><td>${gw.n}</td><td>${t.n}</td>${['x','w','h','y','d'].map(f=>`<td class="n">${t.f.includes(f)?fmt(e[f]):''}</td>`).join('')}<td>${e.type==='doorwin'?'врата '+fmt(ev(e,'dw'))+(e.side==='R'?' отдясно':' отляво')+'; прозорец от пода '+fmt(ev(e,'y'))+(e.note?'; ':''):''}${esc(e.note)}</td></tr>`})).join('');
   const psk=[];for(const k of r.psk){const c=document.createElement('canvas');await renderPskTo(c,k,1200);psk.push(`<figure style="margin:0"><img src="${c.toDataURL('image/jpeg',.85)}"><figcaption class="muted" style="font-size:13px">${esc(k.name)}</figcaption></figure>`)}
   const phs=ph.filter(x=>x.rid===r.id).map(x=>`<figure style="margin:0"><img src="${x.src}"><figcaption class="muted" style="font-size:13px">${esc(x.caption)}${x.wid?' · стена '+(r.walls.findIndex(w=>w.id===x.wid)+1):''}</figcaption></figure>`).join('');
   h+=`<section class="card"><h2 class="h1" style="font-size:24px">${esc(r.name)}</h2><p>Височина: <b>${fmt(r.height)}</b> мм${r.closed&&G.known?` · затваряне ${R(G.gap)} мм`:''}</p>${planImg?`<img src="${planImg}" style="max-width:760px">`:''}
