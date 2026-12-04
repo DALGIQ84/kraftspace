@@ -61,7 +61,7 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 #tgt{flex:none;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v20</b></small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v21</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt" title="Свържи ролетката" aria-label="Ролетка"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3" fill="currentColor"/><rect x="11.5" y="6" width="9" height="6" rx="1" style="fill:var(--btd,#fff)" opacity=".92"/><circle cx="16" cy="17" r="2.2" style="fill:var(--btd,#fff)" opacity=".92"/><rect x="12" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><rect x="17" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><path d="M16 3V0" stroke="#e8590c" stroke-width="2"/><circle cx="16" cy="1" r="1.3" fill="#e8590c"/></svg></button>
  <div class="meter" id="meter">—<small>мм</small></div>
@@ -623,8 +623,8 @@ function rtabs(){const p=S.project;$('#rtabs').innerHTML=p.rooms.map(r=>`<button
 $('#rtabs').onclick=async e=>{const b=e.target.closest('[data-r]');if(b){if(b.dataset.r===S.rid)return;S.rid=b.dataset.r;S.wid=null;setMode('plan');return}
  if(e.target.closest('#addr')){addRoom();return}};
 $('#menub').onclick=e=>{e.stopPropagation();if($('.menu')){$('.menu').remove();return}const b=$('#menub').getBoundingClientRect();const m=document.createElement('div');m.className='menu';m.style.top=(b.bottom+6)+'px';m.style.right=(innerWidth-b.right)+'px';
- m.innerHTML='<button data-mn="obj">Обект – клиент, адрес, дизайнер</button><button data-mn="rep">Отчет / печат / DXF</button><button data-mn="exp">Архив на обекта</button><button data-mn="list">Всички обекти</button>';document.body.append(m);
- m.onclick=ev=>{const x=ev.target.closest('[data-mn]');if(!x)return;m.remove();const k=x.dataset.mn;if(k==='obj')projectDlg();if(k==='rep')openReport();if(k==='exp')exportData([S.project]);if(k==='list')showList()}};
+ m.innerHTML='<button data-mn="obj">Обект – клиент, адрес, дизайнер</button><button data-mn="rep">Отчет / PDF / DXF</button><button data-mn="pdf">Сподели PDF…</button><button data-mn="exp">Архив на обекта</button><button data-mn="list">Всички обекти</button>';document.body.append(m);
+ m.onclick=ev=>{const x=ev.target.closest('[data-mn]');if(!x)return;m.remove();const k=x.dataset.mn;if(k==='obj')projectDlg();if(k==='rep')openReport();if(k==='exp')exportData([S.project]);if(k==='pdf')pdfAction('share');if(k==='list')showList()}};
 document.addEventListener('click',e=>{const m=$('.menu');if(m&&!e.target.closest('.menu')&&!e.target.closest('#menub'))m.remove()});
 async function addRoom(){const names=['Кухня','Хол','Спалня','Детска','Баня','Коридор','Гардеробна','Офис'];
  modal(`<h3 style="margin-top:0">Ново помещение</h3><input class="t" id="rn" value="${S.project.rooms.length?'':'Кухня'}" placeholder="Име"><div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">${names.map(n=>`<button class="btn sm" data-n="${n}">${n}</button>`).join('')}</div><div style="text-align:right"><button class="btn primary" id="rok">Добави</button></div>`,b=>{
@@ -808,9 +808,9 @@ async function openReport(){S.screen='report';document.body.classList.remove('ap
   ${els?`<table><thead><tr><th>Стена</th><th>Елемент</th><th class="n">От ляво</th><th class="n">Ширина</th><th class="n">Височина</th><th class="n">От пода</th><th class="n">Дълбочина</th><th>Бележка</th></tr></thead><tbody>${els}</tbody></table>`:''}
   ${r.dims.length?`<table><tbody>${r.dims.map(d=>`<tr><td>${esc(d.lb||'размер')}</td><td class="n">${fmt(d.v)}</td></tr>`).join('')}</tbody></table>`:''}${r.notes?`<p>${esc(r.notes)}</p>`:''}
 ${psk.length?`<p class="cap" style="margin-top:12px">Снимки с размери</p><div class="imgs">${psk.join('')}</div>`:''}${phs?`<p class="cap" style="margin-top:12px">Снимки</p><div class="imgs">${phs}</div>`:''}</section>${wallPages}`}
- m.innerHTML=`<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn" id="rback">‹ Назад</button><button class="btn primary" id="rpr">Печат / PDF</button>${p.rooms.filter(r=>r.walls.length).map(r=>`<button class="btn" data-dxf="${r.id}">DXF · ${esc(r.name)}</button>`).join('')}<button class="btn" id="rexp">Архив на обекта</button></div>
+ m.innerHTML=`<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn" id="rback">‹ Назад</button><button class="btn primary" id="rpdf">Експорт PDF</button><button class="btn primary" id="rshare">Сподели PDF…</button>${p.rooms.filter(r=>r.walls.length).map(r=>`<button class="btn" data-dxf="${r.id}">DXF · ${esc(r.name)}</button>`).join('')}<button class="btn" id="rexp">Архив на обекта</button></div>
  <section class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h1 class="h1" style="margin:0">${esc(p.client||'Обект')}</h1><b style="font-family:var(--f-display);font-size:18px">М Плюс Мебели</b></div><p>${esc(p.address)}${p.phone?' · '+esc(p.phone):''}<br>Замерено: ${esc(p.date)}${p.designer?' · дизайнер: '+esc(p.designer):''}</p>${p.notes?`<p>${esc(p.notes)}</p>`:''}<p class="muted" style="font-size:13px">Всички размери са в мм. „От ляво“ – от левия ъгъл, гледано отвътре на стаята.</p></section>${h}`;
- $('#rback').onclick=()=>history.back();$('#rpr').onclick=()=>{try{window.print()}catch(e){toast('Печатът не е разрешен тук')}};$('#rexp').onclick=()=>exportData([p]);
+ $('#rback').onclick=()=>history.back();$('#rpdf').onclick=()=>pdfAction('save');$('#rshare').onclick=()=>pdfAction('share');$('#rexp').onclick=()=>exportData([p]);
  $$('[data-dxf]',m).forEach(b=>b.onclick=()=>{const r=p.rooms.find(x=>x.id===b.dataset.dxf);saveFile(`${clean(p.client||'obekt')} - ${clean(r.name)}.dxf`,dxf(r),'application/dxf')})}
 const clean=s=>String(s).replace(/[^\p{L}\d _.-]/gu,'').trim()||'obekt';
 function dxf(r){const G=geo(r),sc=G.sc;const o=[];const add=(...a)=>o.push(...a);const P=p=>[p[0]*sc,-p[1]*sc];
@@ -821,6 +821,67 @@ function dxf(r){const G=geo(r),sc=G.sc;const o=[];const add=(...a)=>o.push(...a)
  for(const e of r.els){const gw=G.ws.find(x=>x.w.id===e.wall);if(!gw)continue;const t=TYPES[e.type]||TYPES.other;const{a0,wd}=elPos(e,gw,G);const A=[gw.p0[0]+gw.d[0]*a0,gw.p0[1]+gw.d[1]*a0],B=[A[0]+gw.d[0]*wd,A[1]+gw.d[1]*wd];const In=(p,m)=>[p[0]+gw.inn[0]*m/sc,p[1]+gw.inn[1]*m/sc];const ly='EL_'+e.type.toUpperCase();
   if(wd>0){line(A,B,ly);line(A,In(A,120),ly);line(B,In(B,120),ly)}else line(A,In(A,80),ly);text(In(A,220),t.n+(wd?' '+fmt(ev(e,'w')):'')+(t.f.includes('y')?' h'+fmt(ev(e,'y')):''),60,ly)}
  add('0','ENDSEC','0','EOF');return o.join('\r\n')}
+
+
+/* =================== PDF (без външни библиотеки) =================== */
+function pdfFromJpegs(jp,pw=841.89,ph=595.28){const enc=new TextEncoder();const parts=[];let len=0;const offs=[];
+ const push=b=>{if(typeof b==='string')b=enc.encode(b);parts.push(b);len+=b.length};const obj=(id,...xs)=>{offs[id]=len;push(id+' 0 obj\n');xs.forEach(push);push('\nendobj\n')};
+ push('%PDF-1.4\n%âãÏÓ\n');const n=jp.length;
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,`<< /Type /Pages /Count ${n} /Kids [${jp.map((_,i)=>(3+3*i)+' 0 R').join(' ')}] >>`);
+ jp.forEach((j,i)=>{const P=3+3*i,C=P+1,I=P+2;const cs=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  obj(P,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${I} 0 R >> >> /Contents ${C} 0 R >>`);
+  obj(C,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+  obj(I,`<< /Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.data.length} >>\nstream\n`,j.data,'\nendstream')});
+ const N=2+3*n,xs=len;let x=`xref\n0 ${N+1}\n0000000000 65535 f \n`;for(let i=1;i<=N;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+ push(x+`trailer\n<< /Size ${N+1} /Root 1 0 R >>\nstartxref\n${xs}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+const loadImg=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
+async function buildPdf(p){const W=1754,H=1240,M=64;const pages=[];const ph=await photosOf(p.id);
+ const F=(x,sz,w=400,mono)=>x.font=`${w} ${sz}px ${mono?'"IBM Plex Mono", monospace':'"IBM Plex Sans", sans-serif'}`;
+ const page=(title,right)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);pages.push(c);
+  if(title){x.fillStyle='#1a2227';F(x,34,600);x.textBaseline='alphabetic';x.fillText(title,M,M+26);if(right){F(x,26,600,1);x.textAlign='right';x.fillText(right,W-M,M+24);x.textAlign='left'}x.fillStyle='#f2b11f';x.fillRect(M,M+42,W-2*M,4);x.fillStyle='#1a2227'}return x};
+ const fit=(t,x,w)=>{t=String(t??'');if(x.measureText(t).width<=w)return t;while(t.length&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
+ const img=async(x,src,bx,by,bw,bh)=>{const i=await loadImg(src);if(!i)return;const k=Math.min(bw/i.width,bh/i.height);const w=i.width*k,h=i.height*k;x.drawImage(i,bx+(bw-w)/2,by+(bh-h)/2,w,h)};
+ // таблица с пренасяне на нова страница
+ const table=(x,cols,rows,y,x0=M,width=W-2*M,cont)=>{const rh=36;const tw=cols.reduce((a,c)=>a+c.w,0);const sc=width/tw;
+  const head=()=>{F(x,19,600);x.fillStyle='#5a6870';let cx=x0;for(const c of cols){const cw=c.w*sc;x.textAlign=c.r?'right':'left';x.fillText(fit(c.t,x,cw-12),c.r?cx+cw-8:cx+6,y+24);cx+=cw}x.textAlign='left';x.fillStyle='#1a2227';y+=rh;x.fillRect(x0,y-4,width,2)};
+  head();for(const r of rows){if(y+rh>H-M-30){x=cont();y=M+80;head()}let cx=x0;r.forEach((v,i)=>{const c=cols[i];const cw=c.w*sc;F(x,19,i===0?600:400,c.r);x.textAlign=c.r?'right':'left';x.fillText(fit(v,x,cw-12),c.r?cx+cw-8:cx+6,y+24);cx+=cw});x.textAlign='left';y+=rh;x.fillStyle='#d0d7db';x.fillRect(x0,y-4,width,1);x.fillStyle='#1a2227'}return{x,y}};
+ const elRow=(e,n)=>{const t=TYPES[e.type]||TYPES.other;return[...(n!=null?[String(n)]:[]),t.n,...['x','w','h','y','d'].map(f=>t.f.includes(f)?fmt(e[f]):''),(e.type==='doorwin'?'врата '+fmt(ev(e,'dw'))+(e.side==='R'?' отдясно':' отляво')+'; парапет '+fmt(ev(e,'y'))+(e.note?'; ':''):'')+(e.note||'')]};
+ const elCols=n=>[...(n?[{t:'Стена',w:70}]:[]),{t:'Елемент',w:230},{t:'От ляво',w:120,r:1},{t:'Ширина',w:120,r:1},{t:'Височина',w:120,r:1},{t:'От пода',w:120,r:1},{t:'Дълбочина',w:120,r:1},{t:'Бележка',w:360}];
+ let first=true;
+ for(const r of p.rooms){const G=geo(r);const H0=H_(r);
+  // страница с плана
+  let x=page(r.name,'h '+fmt(r.height)+' мм'+(r.closed&&G.known?' · затваряне '+R(G.gap)+' мм':''));let top=M+70;
+  if(first){F(x,24,600);x.fillText(fit(p.client||'Обект',x,W*.6),M,top+20);F(x,18);x.fillStyle='#5a6870';x.fillText(fit([p.address,p.phone,'замерено '+(p.date||''),p.designer?'дизайнер: '+p.designer:''].filter(Boolean).join(' · '),x,W-2*M),M,top+48);if(p.notes)x.fillText(fit(p.notes,x,W-2*M),M,top+74);x.fillStyle='#1a2227';top+=p.notes?96:70;first=false}
+  if(G.ws.length){const xs=[],ys=[];G.ws.forEach(q=>{xs.push(q.p0[0],q.p1[0]);ys.push(q.p0[1],q.p1[1])});r.dims.forEach(d=>{xs.push(d.a[0],d.b[0]);ys.push(d.a[1],d.b[1])});const sp=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))*.1;
+   const pi=renderTo((c,o)=>drawPlan(c,r,o),[Math.min(...xs)-sp,Math.min(...ys)-sp,Math.max(...xs)+sp,Math.max(...ys)+sp],1500,1100,30);await img(x,pi,M,top,W*.6-M,H-M-40-top)}
+  let rows=G.ws.map(gw=>[String(gw.n),gw.meas?String(R(gw.L)):'~'+R(gw.L),gw.n>1||r.closed?R(gw.tPrev)+'°':'',gw.w.notes||'']);
+  let t=table(x,[{t:'Стена',w:80},{t:'Дължина, мм',w:170,r:1},{t:'Ъгъл',w:90,r:1},{t:'Бележка',w:260}],rows,top,W*.6+20,W*.4-M-20,()=>page(r.name+' (продълж.)'));
+  if(r.dims.length)t=table(t.x,[{t:'Размер',w:340},{t:'мм',w:150,r:1}],r.dims.map(d=>[d.lb||'размер',fmt(d.v)]),t.y+24,W*.6+20,W*.4-M-20,()=>page(r.name+' (продълж.)'));
+  if(r.notes){F(t.x,18);t.x.fillStyle='#5a6870';t.x.fillText(fit(r.notes,t.x,W*.4-M-20),W*.6+20,t.y+30);t.x.fillStyle='#1a2227'}
+  // всички елементи
+  const allE=G.ws.flatMap(gw=>r.els.filter(e=>e.wall===gw.w.id).map(e=>elRow(e,gw.n)));
+  if(allE.length){const c=()=>page(r.name+' · елементи');table(c(),elCols(1),allE,M+80,M,W-2*M,c)}
+  // стени
+  for(const gw of G.ws){const E=r.els.filter(e=>e.wall===gw.w.id);const x2=page(r.name+' · стена '+gw.n,(gw.meas?R(gw.L):'~'+R(gw.L))+' мм · h '+fmt(r.height));
+   const tH=E.length?40+36*Math.min(E.length,6):0;const ei=renderTo((c,o)=>drawElev(c,r,gw.w.id,o),[-380,-H0-300,gw.L+90,330],1800,1000,30);
+   await img(x2,ei,M,M+60,W-2*M,H-M-40-(M+60)-tH-(gw.w.notes?30:0));if(gw.w.notes){F(x2,18);x2.fillStyle='#5a6870';x2.fillText(fit(gw.w.notes,x2,W-2*M),M,H-M-tH-14);x2.fillStyle='#1a2227'}
+   if(E.length){const c=()=>page(r.name+' · стена '+gw.n+' (продълж.)');table(x2,elCols(0),E.map(e=>elRow(e)),H-M-30-tH,M,W-2*M,c)}
+   const pw=ph.filter(q=>q.rid===r.id&&q.wid===gw.w.id&&!q.hidden);for(let i=0;i<pw.length;i+=4){const x3=page(r.name+' · стена '+gw.n+' – снимки');await photoGrid(x3,pw.slice(i,i+4))}}
+  for(const k of r.psk){const x4=page(r.name+' · '+(k.name||'снимка с размери'));const c=document.createElement('canvas');await renderPskTo(c,k,1700);await img(x4,c.toDataURL('image/jpeg',.9),M,M+60,W-2*M,H-2*M-90)}
+  const pr=ph.filter(q=>q.rid===r.id&&!q.wid&&!q.hidden);for(let i=0;i<pr.length;i+=4){const x5=page(r.name+' – снимки');await photoGrid(x5,pr.slice(i,i+4))}}
+ async function photoGrid(x,list){const gw=(W-2*M-30)/2,gh=(H-M-40-(M+70)-30)/2;for(let i=0;i<list.length;i++){const bx=M+(i%2)*(gw+30),by=M+70+Math.floor(i/2)*(gh+30);await img(x,list[i].src,bx,by,gw,gh-30);F(x,18);x.fillStyle='#5a6870';x.fillText(fit(list[i].caption||'',x,gw),bx,by+gh-6);x.fillStyle='#1a2227'}}
+ // долен колонтитул
+ pages.forEach((c,i)=>{const x=c.getContext('2d');F(x,16);x.fillStyle='#8a969d';x.fillText(fit('KRAFTSPACE · М Плюс Мебели · '+(p.client||''),x,W*.7),M,H-28);x.textAlign='right';x.fillText(`стр. ${i+1} / ${pages.length}`,W-M,H-28);x.textAlign='left'});
+ const jp=[];for(const c of pages){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));jp.push({data:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height})}
+ return pdfFromJpegs(jp)}
+let pdfBusy=false;
+async function pdfAction(mode){if(pdfBusy)return;pdfBusy=true;const p=S.project;toast('Създавам PDF…');
+ try{try{await document.fonts?.ready}catch(e){}const blob=await buildPdf(p);const name=clean((p.client||'obekt')+' - '+(p.date||today()))+'.pdf';
+  if(mode==='share'){const f=new File([blob],name,{type:'application/pdf'});
+   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name,text:'Размери – '+(p.client||'')})}catch(e){if(e.name!=='AbortError')toast('Споделянето не стана: '+e.message)}}
+   else{toast('Споделянето не се поддържа тук – свалям файла');await saveFile(name,blob,'application/pdf')}}
+  else{await saveFile(name,blob,'application/pdf');toast('PDF е свален: '+name)}}
+ catch(e){toast('Грешка при PDF: '+e.message)}finally{pdfBusy=false}}
 
 /* =================== АРХИВ =================== */
 async function saveFile(name,data,mime){try{if(window.claude&&window.claude.use){const dl=await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))]);if(dl){await dl.save({filename:name,data});return}}}catch(e){}
