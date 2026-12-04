@@ -274,7 +274,8 @@ function strip(){const l=S.last[0];$('#meter').innerHTML=(l?l:'—')+'<small>м�
  $('#strip').innerHTML='<span class="h">Последни:</span>'+(S.last.length?S.last.map(x=>`<button data-mm="${x}">${x}</button>`).join(''):'<span class="muted">тук излизат размерите от ролетката</span>')+'<span id="tgt"></span>';tgt()}
 function tgt(){const t=$('#tgt');if(t){const a=S.active;t.textContent=a&&document.body.contains(a)?'● Чака: '+(a.dataset.lbl||''):''}}
 function onMeasure(mm){S.last.unshift(mm);S.last=S.last.slice(0,14);strip();beep();const a=S.active;
- if(a&&document.body.contains(a)){fill(a,mm);if(CFG.adv)advance(a)}else toast(`${mm} мм – избери стена или поле, после докосни числото в „Последни“`)}
+ if(!(a&&document.body.contains(a))&&S.sel&&['wall','el','dim'].includes(S.sel.k)){const m=$('#insp input.m');if(m){setActive(m);fill(m,mm);if(CFG.adv)advance(m);return}}
+ if(a&&document.body.contains(a)){fill(a,mm);if(CFG.adv)advance(a)}else toast(`${mm} мм – докосни стена или поле, после числото в „Последни“`)}
 function fill(a,mm){a.value=mm;commit(a);a.classList.remove('flash');void a.offsetWidth;a.classList.add('flash')}
 function setActive(el){if(S.active&&S.active!==el)S.active.classList.remove('tgt');S.active=el;if(el){el.classList.add('tgt');el.scrollIntoView({block:'nearest'})}tgt();drawSoon()}
 function advance(a){const list=$$('#insp input.m');const i=list.indexOf(a);if(list[i+1]){setActive(list[i+1]);return}
@@ -543,7 +544,7 @@ async function addRoom(){const names=['Кухня','Хол','Спалня','Де
 function crumb(){const p=S.project,r=room();$('#crumb').innerHTML=S.screen==='list'?'Обекти':S.screen==='report'?`<b>${esc(p.client||'Обект')}</b> · отчет`:`<b>${esc(p?.client||'Нов обект')}</b>${p?.address?' · '+esc(p.address):''}${r?' · '+esc(r.name):''}`}
 
 /* ---------- панел вдясно ---------- */
-function select(h){S.sel=h;const r=room();if(h&&h.k==='wall'&&S.mode==='plan')S.wid=h.id;if(h&&h.k==='el'){const e=S.reg.get(h.id);if(e)S.wid=e.wall}modes();renderInsp();drawSoon()}
+function select(h){S.sel=h;const r=room();if(h&&h.k==='wall'&&S.mode==='plan')S.wid=h.id;if(h&&h.k==='el'){const e=S.reg.get(h.id);if(e)S.wid=e.wall}modes();renderInsp();if(h&&(h.k==='wall'||h.k==='el'||h.k==='dim')){const m=$('#insp input.m');if(m)setActive(m)}drawSoon()}
 function renderInsp(){const r=room(),el=$('#insp');setActive(null);if(!r){el.innerHTML='';return}const G=geo(r);const h=S.sel;let x='';
  if(S.mode==='photos'||S.mode==='3d'){x=roomPanel(r,G)}
  else if(h?.k==='wall'){const w=S.reg.get(h.id);const gw=G.ws.find(q=>q.w.id===w.id);const i=r.walls.indexOf(w);const ct=i>0||r.closed?R(gw.tPrev):null;
