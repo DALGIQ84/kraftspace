@@ -55,12 +55,13 @@ button{cursor:pointer}
 #strip .h{color:var(--muted);flex:none}
 #strip button{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:3px 10px;min-height:32px;font-family:var(--f-mono);font-weight:500}
 #strip,#strip *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#strip button[data-mm]{touch-action:none;cursor:grab}
+#strip{scrollbar-width:auto;scrollbar-color:var(--muted) transparent;padding-bottom:4px}#strip::-webkit-scrollbar{height:10px}#strip::-webkit-scrollbar-thumb{background:var(--muted);border-radius:6px}#strip::-webkit-scrollbar-track{background:var(--field);border-radius:6px}
 body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body.app input,body.app textarea{-webkit-user-select:text;user-select:text}
 .ghost{position:fixed;z-index:70;transform:translate(-50%,-140%);background:var(--accent);color:#1d1d1f;font:600 20px var(--f-mono);padding:6px 14px;border-radius:8px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 #tgt{flex:none;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v18</b></small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v19</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt" title="Свържи ролетката" aria-label="Ролетка"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3" fill="currentColor"/><rect x="11.5" y="6" width="9" height="6" rx="1" style="fill:var(--btd,#fff)" opacity=".92"/><circle cx="16" cy="17" r="2.2" style="fill:var(--btd,#fff)" opacity=".92"/><rect x="12" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><rect x="17" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><path d="M16 3V0" stroke="#e8590c" stroke-width="2"/><circle cx="16" cy="1" r="1.3" fill="#e8590c"/></svg></button>
  <div class="meter" id="meter">—<small>мм</small></div>
@@ -326,11 +327,12 @@ $('#strip').addEventListener('contextmenu',e=>e.preventDefault());$('#strip').ad
 function tapChip(mm){const a=S.active;if(a&&document.body.contains(a)){fill(a,mm);if(CFG.adv)advance(a)}else toast('Дръпни числото върху стена или размер')}
 let chip=null;S.held=null;
 function chipStart(x,y,b){chip={mm:+b.dataset.mm,x,y,moved:false,b}}
-function chipMove(x,y){const d=chip;if(!d)return;if(!d.moved&&hyp(x-d.x,y-d.y)<8)return;
+function chipMove(x,y){const d=chip;if(!d)return;if(d.scroll){const st=$('#strip');st.scrollLeft=d.sl-(x-d.x);return}if(!d.moved&&hyp(x-d.x,y-d.y)<8)return;
+ if(!d.moved&&Math.abs(x-d.x)>Math.abs(y-d.y)*1.2){d.scroll=true;d.sl=$('#strip').scrollLeft;return}
  if(!d.moved){d.moved=true;d.g=document.createElement('div');d.g.className='ghost';d.g.textContent=d.mm;document.body.append(d.g)}
  d.g.style.left=x+'px';d.g.style.top=y+'px';const t=document.elementFromPoint(x,y);
  const h=t===cv&&S.screen==='edit'&&!cv.hidden?hitTest(toW({clientX:x,clientY:y})):null;const hv=h&&['wall','dim','el'].includes(h.k)?h:null;if((hv?.id)!==(S.hov?.id)){S.hov=hv;drawSoon()}}
-function chipEnd(x,y,cancel){const d=chip;chip=null;if(!d)return;if(d.g)d.g.remove();S.hov=null;if(cancel){drawSoon();return}
+function chipEnd(x,y,cancel){const d=chip;chip=null;if(!d)return;if(d.scroll)return;if(d.g)d.g.remove();S.hov=null;if(cancel){drawSoon();return}
  if(!d.moved){const a=S.active;if(a&&document.body.contains(a)){fill(a,d.mm);if(CFG.adv)advance(a);return}holdChip(d.mm);return}dropAt(x,y,d.mm)}
 function holdChip(mm){S.held=S.held===mm?null:mm;strip();if(S.held!=null)toast(`${mm} – докосни стената, размера или елемента`)}
 // докосване (таблет) – touch събития, за да не скролва лентата
