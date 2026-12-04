@@ -287,7 +287,7 @@ $('#bt').onclick=btConnect;
 
 /* =================== ИЗМЕРВАНЕ → ПОЛЕ =================== */
 function strip(){const l=S.last[0];$('#meter').innerHTML=(l?l:'—')+'<small>мм</small>';
- $('#strip').innerHTML='<span class="h">Последни:</span>'+(S.last.length?S.last.map(x=>`<button data-mm="${x}">${x}</button>`).join(''):'<span class="muted">тук излизат размерите от ролетката</span>')+'<span id="tgt"></span>';tgt()}
+ $('#strip').innerHTML='<span class="h">Последни:</span>'+(S.last.length?S.last.map(x=>`<button data-mm="${x}" ${S.held===x?'style="background:var(--accent);border-color:var(--accent);color:#1d1d1f"':''}>${x}</button>`).join(''):'<span class="muted">тук излизат размерите от ролетката</span>')+'<span id="tgt"></span>';tgt()}
 function tgt(){const t=$('#tgt');if(t){const a=S.active;t.textContent=a&&document.body.contains(a)?'● Чака: '+(a.dataset.lbl||''):''}}
 function onMeasure(mm){S.last.unshift(mm);S.last=S.last.slice(0,14);strip();beep();const a=S.active;
  if(!(a&&document.body.contains(a))&&S.sel&&['wall','el','dim'].includes(S.sel.k)){const m=$('#insp input.m');if(m){setActive(m);fill(m,mm);if(CFG.adv)advance(m);return}}
@@ -301,14 +301,24 @@ function advance(a){const list=$$('#insp input.m');const i=list.indexOf(a);if(li
  setActive(null)}
 $('#strip').addEventListener('contextmenu',e=>e.preventDefault());$('#strip').addEventListener('selectstart',e=>e.preventDefault());
 function tapChip(mm){const a=S.active;if(a&&document.body.contains(a)){fill(a,mm);if(CFG.adv)advance(a)}else toast('Дръпни числото върху стена или размер')}
-let chip=null;
-$('#strip').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-mm]');if(!b)return;e.preventDefault();chip={mm:+b.dataset.mm,x:e.clientX,y:e.clientY,moved:false};try{b.setPointerCapture(e.pointerId)}catch(x){}});
-$('#strip').addEventListener('pointermove',e=>{const d=chip;if(!d)return;if(!d.moved&&hyp(e.clientX-d.x,e.clientY-d.y)<8)return;
+let chip=null;S.held=null;
+function chipStart(x,y,b){chip={mm:+b.dataset.mm,x,y,moved:false,b}}
+function chipMove(x,y){const d=chip;if(!d)return;if(!d.moved&&hyp(x-d.x,y-d.y)<8)return;
  if(!d.moved){d.moved=true;d.g=document.createElement('div');d.g.className='ghost';d.g.textContent=d.mm;document.body.append(d.g)}
- d.g.style.left=e.clientX+'px';d.g.style.top=e.clientY+'px';const t=document.elementFromPoint(e.clientX,e.clientY);
- const h=t===cv&&S.screen==='edit'&&!cv.hidden?hitTest(toW(e)):null;const hv=h&&['wall','dim','el'].includes(h.k)?h:null;if((hv?.id)!==(S.hov?.id)){S.hov=hv;drawSoon()}});
-function endChip(e,cancel){const d=chip;chip=null;if(!d)return;if(d.g)d.g.remove();S.hov=null;if(cancel){drawSoon();return}if(!d.moved){tapChip(d.mm);return}dropAt(e.clientX,e.clientY,d.mm)}
-$('#strip').addEventListener('pointerup',e=>endChip(e));$('#strip').addEventListener('pointercancel',e=>endChip(e,true));
+ d.g.style.left=x+'px';d.g.style.top=y+'px';const t=document.elementFromPoint(x,y);
+ const h=t===cv&&S.screen==='edit'&&!cv.hidden?hitTest(toW({clientX:x,clientY:y})):null;const hv=h&&['wall','dim','el'].includes(h.k)?h:null;if((hv?.id)!==(S.hov?.id)){S.hov=hv;drawSoon()}}
+function chipEnd(x,y,cancel){const d=chip;chip=null;if(!d)return;if(d.g)d.g.remove();S.hov=null;if(cancel){drawSoon();return}
+ if(!d.moved){const a=S.active;if(a&&document.body.contains(a)){fill(a,d.mm);if(CFG.adv)advance(a);return}holdChip(d.mm);return}dropAt(x,y,d.mm)}
+function holdChip(mm){S.held=S.held===mm?null:mm;strip();if(S.held!=null)toast(`${mm} – докосни стената, размера или елемента`)}
+// докосване (таблет) – touch събития, за да не скролва лентата
+$('#strip').addEventListener('touchstart',e=>{const b=e.target.closest('[data-mm]');if(!b)return;e.preventDefault();const t=e.changedTouches[0];chipStart(t.clientX,t.clientY,b)},{passive:false});
+document.addEventListener('touchmove',e=>{if(!chip)return;e.preventDefault();const t=e.changedTouches[0];chipMove(t.clientX,t.clientY)},{passive:false});
+document.addEventListener('touchend',e=>{if(!chip)return;e.preventDefault();const t=e.changedTouches[0];chipEnd(t.clientX,t.clientY)},{passive:false});
+document.addEventListener('touchcancel',()=>{if(chip)chipEnd(0,0,true)});
+// мишка
+$('#strip').addEventListener('mousedown',e=>{const b=e.target.closest('[data-mm]');if(!b)return;e.preventDefault();chipStart(e.clientX,e.clientY,b)});
+document.addEventListener('mousemove',e=>{if(chip)chipMove(e.clientX,e.clientY)});
+document.addEventListener('mouseup',e=>{if(chip)chipEnd(e.clientX,e.clientY)});
 function dropAt(x,y,mm){const t=document.elementFromPoint(x,y);
  if(t&&t.matches('input.m')){setActive(t);fill(t,mm);return}
  if(t!==cv||S.screen!=='edit'||cv.hidden){toast('Пусни числото върху стена или размер на листа');drawSoon();return}
@@ -320,7 +330,7 @@ function commit(inp){const o=S.reg.get(inp.dataset.id);if(!o)return;const f=inp.
  if(inp.classList.contains('m')){const n=num(v);v=n==null?'':R(n*10)/10;inp.value=v;if(String(o[f])===String(v))return;snap()}
  else if(inp.dataset.num!=null)v=Number(v);
  o[f]=v;save();if(f==='name'){rtabs();crumb()}if(o===S.project)crumb();drawSoon()}
-document.addEventListener('click',e=>{const m=e.target.closest('input.m');if(!m)return;if(S.active!==m){setActive(m);m.blur();return}if(m.readOnly){m.readOnly=false;m.focus();try{m.select()}catch(x){}}});
+document.addEventListener('click',e=>{const m=e.target.closest('input.m');if(!m)return;if(S.held!=null){const mm=S.held;S.held=null;strip();setActive(m);fill(m,mm);return}if(S.active!==m){setActive(m);m.blur();return}if(m.readOnly){m.readOnly=false;m.focus();try{m.select()}catch(x){}}});
 document.addEventListener('focusout',e=>{const m=e.target;if(m.matches?.('input.m')){if(!m.readOnly)commit(m);m.readOnly=true}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.m,input.t')){e.preventDefault();const m=e.target;m.blur();if(m.matches('input.m')&&CFG.adv)advance(m)}
  if((e.ctrlKey||e.metaKey)&&e.key==='z'&&S.screen==='edit'&&!e.target.matches('input,textarea')){e.preventDefault();undo()}});
@@ -427,7 +437,8 @@ function drawLive(c,o){const a=o.live;if(!a)return;const{k,P}=o;
 /* ---------- план ---------- */
 function drawPlan(c,r,o){const{k,P}=o;const G=geo(r);
  const vb=o.view?viewBox(o):null;if(vb){const st=G.s?100/G.s:100;grid(c,o,st,10,vb)}
- if(r.closed&&G.ws.length>2){c.fillStyle=P.floor;c.beginPath();G.ws.forEach((x,i)=>i?c.lineTo(...x.p0):c.moveTo(...x.p0));c.closePath();c.fill()}
+ if((r.closed||r.open)&&G.ws.length>1){c.fillStyle=P.floor;c.beginPath();G.ws.forEach((x,i)=>i?c.lineTo(...x.p0):c.moveTo(...x.p0));if(r.open)c.lineTo(...G.end);c.closePath();c.fill()}
+ if(r.open&&!r.closed&&G.ws.length){c.strokeStyle=P.mut;c.lineWidth=1.5*k;c.setLineDash([10*k,8*k]);c.beginPath();c.moveTo(...G.end);c.lineTo(...r.start);c.stroke();c.setLineDash([]);const m=[(G.end[0]+r.start[0])/2,(G.end[1]+r.start[1])/2];label(c,'отвор'+(G.s?' ~'+R(hyp(G.end[0]-r.start[0],G.end[1]-r.start[1])*G.sc):''),m[0],m[1],o,{size:12,col:P.mut})}
  for(const gw of G.ws){const sel=o.sel?.k==='wall'&&o.sel.id===gw.w.id,tg=o.act===gw.w.id;
   c.strokeStyle=tg?P.mark:sel?P.acc:P.wall;c.lineWidth=(sel||tg?12:10)*k;c.lineCap='square';c.setLineDash(gw.meas||!G.s?[]:[14*k,8*k]);c.beginPath();c.moveTo(...gw.p0);c.lineTo(...gw.p1);c.stroke();c.setLineDash([])}
  if(G.gap>5&&r.closed){c.strokeStyle=P.mark;c.lineWidth=2*k;c.setLineDash([8*k,6*k]);c.beginPath();c.moveTo(...G.end);c.lineTo(...r.start);c.stroke();c.setLineDash([])}
@@ -498,6 +509,7 @@ function remove(h){const r=room();snap();const c=container();
 cv.addEventListener('pointerdown',e=>{if(S.screen!=='edit')return;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
  if(ptrs.size===2){act=null;const[a,b]=[...ptrs.values()];pinch={d:hyp(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2],V:{...V}};draw();return}
  if(ptrs.size>2)return;const w=toW(e);const r=room();const T=S.tool;
+ if(S.held!=null){const mm=S.held;S.held=null;strip();ptrs.delete(e.pointerId);dropAt(e.clientX,e.clientY,mm);return}
  if(e.button===1||e.button===2){act={kind:'pan',s:[e.clientX,e.clientY],V:{...V}};return}
  if(T==='wall'||T==='pen'){act={kind:'stroke',tool:T,pts:[w]};return}
  if(T==='dim'){act={kind:'dim',a:w,b:w};return}
@@ -561,7 +573,7 @@ function setMode(m,extra={}){Object.assign(S,extra);S.mode=m;S.sel=null;setActiv
  if(m==='plan')S.tool=room()?.walls.length?'sel':'wall';else if(m==='elev'||m==='psk')S.tool='sel';refresh()}
 function hint(){const h=$('#hint');const r=room();if(!r||S.mode==='3d'||S.mode==='photos'){h.innerHTML='';return}let t='';
  if(S.mode==='plan'){if(!r.walls.length)t='<b>Нарисувай стаята с пръст</b> – започни от един ъгъл и обиколи стените. Линиите се изправят сами. Може и на няколко пъти.';
-  else if(!r.closed)t='Продължи от <b>жълтата точка</b>. Стаята се затваря сама, когато стигнеш началото.';
+  else if(!r.closed&&!r.open)t='Продължи от <b>жълтата точка</b>. Стаята се затваря сама, когато стигнеш началото. Ако е отворена – отбележи го вдясно.';
   else if(!geo(r).known)t='<b>Докосни стена 1 и мери.</b> След всеки размер програмата минава сама към следващата стена.';
   if(S.tool.startsWith('el:'))t='Докосни стената, където е '+TYPES[S.tool.slice(3)].n.toLowerCase()+'.';if(S.tool==='dim')t='Изтегли линия с пръст – става размер, който чака ролетката.'}
  if(S.mode==='elev'&&S.tool==='sel'&&!r.els.some(e=>e.wall===S.wid))t='Развивка на стената. С „Елемент“ сложи контакт, тръба, прозорец… и мери от левия ъгъл и от пода.';
@@ -604,8 +616,9 @@ function renderInsp(){const r=room(),el=$('#insp');setActive(null);if(!r){el.inn
  else x=roomPanel(r,G);
  el.innerHTML=x;bindInsp()}
 function elList(r,w){const E=r.els.filter(e=>e.wall===w.id);if(!E.length)return'';return`<div><p class="cap">По стената</p><div class="ellist">${E.map(e=>{const t=TYPES[e.type]||TYPES.other;return`<button data-sel="${e.id}"><i style="background:${t.c}"></i>${t.n}<span>${t.pt?(t.round?'⌀'+fmt(e.w)+' · ':'')+fmt(e.x)+' / h'+fmt(e.y):fmt(e.w)+'×'+fmt(e.h)}</span></button>`}).join('')}</div></div>`}
-function roomPanel(r,G){const n=r.walls.length;const cl=!n?'':!r.closed?`<div class="close">Стаята не е затворена – ${n} стени.</div>`:!G.known?`<div class="close">Мери стените: ${G.ws.filter(x=>!x.meas).map(x=>x.n).join(', ')}.</div>`:G.gap<=10?`<div class="close ok">Стаята се затваря – разлика ${R(G.gap)} мм.</div>`:`<div class="close">Стаята не се затваря с ${R(G.gap)} мм – провери размер или ъгъл. Реалните ъгли рядко са точно 90°.</div>`;
+function roomPanel(r,G){const n=r.walls.length;const cl=!n?'':!r.closed&&r.open?`<div class="close ok">Отворена стая – ${n} стени, без стена между жълтите точки.</div>`:!r.closed?`<div class="close">Стаята не е затворена – ${n} стени.</div>`:!G.known?`<div class="close">Мери стените: ${G.ws.filter(x=>!x.meas).map(x=>x.n).join(', ')}.</div>`:G.gap<=10?`<div class="close ok">Стаята се затваря – разлика ${R(G.gap)} мм.</div>`:`<div class="close">Стаята не се затваря с ${R(G.gap)} мм – провери размер или ъгъл. Реалните ъгли рядко са точно 90°.</div>`;
  return`<h3>${esc(r.name)}</h3><div class="g2"><label class="f">Име${ti(r,'name')}</label><label class="f">Височина на стаята${mi(r,'height','височина на стаята')}</label></div>${cl}
+ ${n&&!r.closed?`<label class="sw"><input type="checkbox" id="ropen" ${r.open?'checked':''}> Отворена стая (няма стена между точките)</label>`:''}
  <label class="f">Бележки<textarea data-id="${r.id}" data-f="notes">${esc(r.notes)}</textarea></label>
  ${n?`<div><p class="cap">Стени</p><div class="ellist">${G.ws.map(x=>`<button data-wsel="${x.w.id}"><span class="num" style="min-width:24px;height:24px;font-size:13px">${x.n}</span>${r.els.filter(e=>e.wall===x.w.id).length?r.els.filter(e=>e.wall===x.w.id).length+' елем.':''}<span style="color:${x.meas?'':'var(--mark)'}">${x.meas?R(x.L):'не е мерена'}</span></button>`).join('')}</div></div>`:''}
  <div style="display:flex;gap:6px;flex-wrap:wrap">${n?'<button class="btn" id="redraw">Изчисти стените</button>':''}<button class="btn sure" id="delr">Изтрий помещението</button></div>`}
@@ -618,6 +631,7 @@ function bindInsp(){const r=room();const on=(id,f)=>{const b=$('#'+id);if(b)b.on
  on('bkph',()=>setMode('photos'));on('delk',async()=>{if(!await ask('Да изтрия ли тази снимка с размери?','Изтрий'))return;r.psk=r.psk.filter(k=>k.id!==S.pskid);save();setMode('photos')});
  on('redraw',async()=>{if(!await ask('Да изчистя ли стените и елементите и да нарисуваш стаята наново?','Изчисти'))return;snap();r.walls=[];r.els=[];r.closed=false;r.start=[0,0];S.sel=null;buildReg();save();setMode('plan')});
  on('delr',async()=>{if(!await ask(`Да изтрия ли „${r.name}“?`,'Изтрий'))return;S.project.rooms=S.project.rooms.filter(x=>x!==r);save();S.rid=S.project.rooms[0]?.id||null;rtabs();if(S.rid)setMode('plan');else{refresh();addRoom()}});
+ const ro=$('#ropen');if(ro)ro.onchange=()=>{snap();r.open=ro.checked;save();refresh()};
  const t=$('#turn');if(t)t.onchange=()=>setTurn(r,S.reg.get(S.sel.id),Number(t.value));
  const wp=$('#wph');if(wp)wp.onchange=async()=>{const wid=S.sel?.k==='wall'?S.sel.id:S.wid;await addPhotos(wp.files,wid);wp.value='';toast('Снимката е в „Снимки“')};
  $$('#insp [data-sel]').forEach(b=>b.onclick=()=>{select({k:'el',id:b.dataset.sel});setActive($('#insp input.m'))});
@@ -661,7 +675,7 @@ async function show3D(){const r=room();const host=$('#v3');stop3D();host.innerHT
   const t=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));sp.scale.set(c.width*.0024,c.height*.0024,1);sp.renderOrder=10;return sp}
  // стени, подредени по часовниковата стрелка (отвътре вдясно)
  const W=G.ws.map(gw=>G.cw?{gw,P0:gw.p0,d:gw.d,tS:gw.tPrev,tE:gw.tNext}:{gw,P0:gw.p1,d:[-gw.d[0],-gw.d[1]],tS:gw.tNext,tE:gw.tPrev});
- if(r.closed&&G.ws.length>2){const sh=new THREE.Shape(G.ws.map(x=>new THREE.Vector2(x.p0[0]*sc*K,-x.p0[1]*sc*K)));const fl=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshLambertMaterial({color:0xd8c29e,side:THREE.DoubleSide}));fl.rotation.x=-Math.PI/2;scene.add(fl)}
+ if((r.closed||r.open)&&G.ws.length>1){const fp=G.ws.map(x=>x.p0);if(!r.closed)fp.push(G.end);const sh=new THREE.Shape(fp.map(p=>new THREE.Vector2(p[0]*sc*K,-p[1]*sc*K)));const fl=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshLambertMaterial({color:0xd8c29e,side:THREE.DoubleSide}));fl.rotation.x=-Math.PI/2;scene.add(fl)}
  const groups=[];
  for(const q of W){const{gw}=q;const L=gw.L*K,[dx,dy]=q.d;const grp=new THREE.Group();grp.matrixAutoUpdate=false;
   grp.matrix.makeBasis(new THREE.Vector3(dx,0,dy),new THREE.Vector3(0,1,0),new THREE.Vector3(-dy,0,dx)).setPosition(q.P0[0]*sc*K,0,q.P0[1]*sc*K);
