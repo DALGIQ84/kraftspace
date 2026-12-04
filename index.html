@@ -536,7 +536,7 @@ function hint(){const h=$('#hint');const r=room();if(!r||S.mode==='3d'||S.mode==
  if(S.mode==='psk'&&S.tool==='sel')t='Избери „Размер“ и изтегли линия върху снимката.';
  h.innerHTML=t}
 function rtabs(){const p=S.project;$('#rtabs').innerHTML=p.rooms.map(r=>`<button class="rt ${r.id===S.rid?'on':''}" data-r="${r.id}">${esc(r.name)}</button>`).join('')+`<button class="btn sm" id="addr">＋ Стая</button><span class="sp"></span><button class="btn sm" id="pinfo">Обект</button><button class="btn sm" id="prep">Отчет</button>`;}
-$('#rtabs').onclick=async e=>{const b=e.target.closest('[data-r]');if(b){if(b.dataset.r===S.rid){const r=room();const n=await askText('Име на помещението',r.name);if(n){r.name=n;save();rtabs();crumb()}return}S.rid=b.dataset.r;S.wid=null;setMode('plan');return}
+$('#rtabs').onclick=async e=>{const b=e.target.closest('[data-r]');if(b){if(b.dataset.r===S.rid)return;S.rid=b.dataset.r;S.wid=null;setMode('plan');return}
  if(e.target.closest('#addr')){addRoom();return}if(e.target.closest('#pinfo')){projectDlg();return}if(e.target.closest('#prep')){openReport()}};
 async function addRoom(){const names=['Кухня','Хол','Спалня','Детска','Баня','Коридор','Гардеробна','Офис'];
  modal(`<h3 style="margin-top:0">Ново помещение</h3><input class="t" id="rn" value="${S.project.rooms.length?'':'Кухня'}" placeholder="Име"><div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">${names.map(n=>`<button class="btn sm" data-n="${n}">${n}</button>`).join('')}</div><div style="text-align:right"><button class="btn primary" id="rok">Добави</button></div>`,b=>{
@@ -592,7 +592,7 @@ function bindInsp(){const r=room();const on=(id,f)=>{const b=$('#'+id);if(b)b.on
  $$('#insp [data-wsel]').forEach(b=>b.onclick=()=>{select({k:'wall',id:b.dataset.wsel});setActive($('#insp input.m'))});
  const ty=$('#insp select[data-f="type"]');if(ty)ty.addEventListener('change',()=>setTimeout(renderInsp,0))}
 
-function refresh(){if(S.screen!=='edit')return;const r=room();modes();rail();crumb();
+function refresh(){if(S.screen!=='edit')return;const r=room();rtabs();modes();rail();crumb();
  const two=S.mode==='plan'||S.mode==='elev'||S.mode==='psk';cv.hidden=!two;$('#fit').hidden=!two;$('#v3').hidden=S.mode!=='3d';$('#phs').hidden=S.mode!=='photos';
  if(two){sizeCv();if(!S.views[vkey()])fit();else V=S.views[vkey()];draw()}
  if(S.mode==='3d')show3D();if(S.mode==='photos')photosView();renderInsp();hint()}
