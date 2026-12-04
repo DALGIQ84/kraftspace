@@ -60,7 +60,7 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 #tgt{flex:none;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v10</b></small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v11</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt"><i></i><span>Свържи ролетката</span></button>
  <div class="meter" id="meter">—<small>мм</small></div>
@@ -315,10 +315,11 @@ $('#strip').addEventListener('touchstart',e=>{const b=e.target.closest('[data-mm
 document.addEventListener('touchmove',e=>{if(!chip)return;e.preventDefault();const t=e.changedTouches[0];chipMove(t.clientX,t.clientY)},{passive:false});
 document.addEventListener('touchend',e=>{if(!chip)return;e.preventDefault();const t=e.changedTouches[0];chipEnd(t.clientX,t.clientY)},{passive:false});
 document.addEventListener('touchcancel',()=>{if(chip)chipEnd(0,0,true)});
-// мишка
-$('#strip').addEventListener('mousedown',e=>{const b=e.target.closest('[data-mm]');if(!b)return;e.preventDefault();chipStart(e.clientX,e.clientY,b)});
-document.addEventListener('mousemove',e=>{if(chip)chipMove(e.clientX,e.clientY)});
-document.addEventListener('mouseup',e=>{if(chip)chipEnd(e.clientX,e.clientY)});
+// мишка и писалка (S Pen)
+$('#strip').addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;const b=e.target.closest('[data-mm]');if(!b)return;e.preventDefault();chipStart(e.clientX,e.clientY,b);chip.pid=e.pointerId});
+document.addEventListener('pointermove',e=>{if(chip&&chip.pid===e.pointerId)chipMove(e.clientX,e.clientY)});
+document.addEventListener('pointerup',e=>{if(chip&&chip.pid===e.pointerId)chipEnd(e.clientX,e.clientY)});
+document.addEventListener('pointercancel',e=>{if(chip&&chip.pid===e.pointerId)chipEnd(0,0,true)});
 function dropAt(x,y,mm){const t=document.elementFromPoint(x,y);
  if(t&&t.matches('input.m')){setActive(t);fill(t,mm);return}
  if(t!==cv||S.screen!=='edit'||cv.hidden){toast('Пусни числото върху стена или размер на листа');drawSoon();return}
