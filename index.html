@@ -54,6 +54,8 @@ button{cursor:pointer}
 #strip{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:5px max(14px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid var(--line);min-height:42px;font-size:13px}
 #strip .h{color:var(--muted);flex:none}
 #strip button{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:3px 10px;min-height:32px;font-family:var(--f-mono);font-weight:500}
+#strip button[data-mm]{touch-action:none;cursor:grab}
+.ghost{position:fixed;z-index:70;transform:translate(-50%,-140%);background:var(--accent);color:#1d1d1f;font:600 20px var(--f-mono);padding:6px 14px;border-radius:8px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 #tgt{flex:none;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
@@ -288,7 +290,7 @@ function strip(){const l=S.last[0];$('#meter').innerHTML=(l?l:'—')+'<small>м�
 function tgt(){const t=$('#tgt');if(t){const a=S.active;t.textContent=a&&document.body.contains(a)?'● Чака: '+(a.dataset.lbl||''):''}}
 function onMeasure(mm){S.last.unshift(mm);S.last=S.last.slice(0,14);strip();beep();const a=S.active;
  if(!(a&&document.body.contains(a))&&S.sel&&['wall','el','dim'].includes(S.sel.k)){const m=$('#insp input.m');if(m){setActive(m);fill(m,mm);if(CFG.adv)advance(m);return}}
- if(a&&document.body.contains(a)){fill(a,mm);if(CFG.adv)advance(a)}else toast(`${mm} мм – докосни стена или поле, после числото в „Последни“`)}
+ if(a&&document.body.contains(a)){fill(a,mm);if(CFG.adv)advance(a)}else toast(`${mm} мм – в „Последни“. Дръпни го върху стена или размер.`)}
 function fill(a,mm){a.value=mm;commit(a);a.classList.remove('flash');void a.offsetWidth;a.classList.add('flash')}
 function setActive(el){if(S.active&&S.active!==el)S.active.classList.remove('tgt');S.active=el;if(el){el.classList.add('tgt');const pn=el.closest('.insp');if(pn){const a=el.getBoundingClientRect(),b=pn.getBoundingClientRect();if(a.top<b.top||a.bottom>b.bottom)pn.scrollTop+=a.top-b.top-40}}tgt();drawSoon()}
 function advance(a){const list=$$('#insp input.m');const i=list.indexOf(a);if(list[i+1]){setActive(list[i+1]);return}
@@ -296,7 +298,22 @@ function advance(a){const list=$$('#insp input.m');const i=list.indexOf(a);if(li
   for(let j=1;j<=n;j++){const k=i0+j;if(k>=n&&!r.closed)break;const w=r.walls[k%n];if(num(w.len)==null){select({k:'wall',id:w.id});setActive($('#insp input.m'));return}}
   toast('Всички стени са измерени');}
  setActive(null)}
-$('#strip').onclick=e=>{const b=e.target.closest('[data-mm]');if(!b)return;const a=S.active;if(a&&document.body.contains(a)){fill(a,+b.dataset.mm);if(CFG.adv)advance(a)}else toast('Първо избери поле')};
+function tapChip(mm){const a=S.active;if(a&&document.body.contains(a)){fill(a,mm);if(CFG.adv)advance(a)}else toast('Дръпни числото върху стена или размер')}
+let chip=null;
+$('#strip').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-mm]');if(!b)return;e.preventDefault();chip={mm:+b.dataset.mm,x:e.clientX,y:e.clientY,moved:false};try{b.setPointerCapture(e.pointerId)}catch(x){}});
+$('#strip').addEventListener('pointermove',e=>{const d=chip;if(!d)return;if(!d.moved&&hyp(e.clientX-d.x,e.clientY-d.y)<8)return;
+ if(!d.moved){d.moved=true;d.g=document.createElement('div');d.g.className='ghost';d.g.textContent=d.mm;document.body.append(d.g)}
+ d.g.style.left=e.clientX+'px';d.g.style.top=e.clientY+'px';const t=document.elementFromPoint(e.clientX,e.clientY);
+ const h=t===cv&&S.screen==='edit'&&!cv.hidden?hitTest(toW(e)):null;const hv=h&&['wall','dim','el'].includes(h.k)?h:null;if((hv?.id)!==(S.hov?.id)){S.hov=hv;drawSoon()}});
+function endChip(e,cancel){const d=chip;chip=null;if(!d)return;if(d.g)d.g.remove();S.hov=null;if(cancel){drawSoon();return}if(!d.moved){tapChip(d.mm);return}dropAt(e.clientX,e.clientY,d.mm)}
+$('#strip').addEventListener('pointerup',e=>endChip(e));$('#strip').addEventListener('pointercancel',e=>endChip(e,true));
+function dropAt(x,y,mm){const t=document.elementFromPoint(x,y);
+ if(t&&t.matches('input.m')){setActive(t);fill(t,mm);return}
+ if(t!==cv||S.screen!=='edit'||cv.hidden){toast('Пусни числото върху стена или размер на листа');drawSoon();return}
+ const h=hitTest(toW({clientX:x,clientY:y}));if(!h||!['wall','dim','el'].includes(h.k)){toast('Пусни числото върху стена, размер или елемент');drawSoon();return}
+ select(h);let inp=$('#insp input.m');if(h.k==='el'){inp=$$('#insp input.m').find(i=>i.value==='')||inp}if(!inp)return;fill(inp,mm);
+ const r=room();const nm=h.k==='wall'?'Стена '+(r.walls.findIndex(w=>w.id===h.id)+1):h.k==='dim'?'Размер':(TYPES[S.reg.get(h.id).type]||TYPES.other).n+' · '+(inp.dataset.lbl||'').split('·').pop().trim();
+ toast(`${nm} = ${mm}`);S.sel=null;setActive(null);renderInsp();drawSoon()}
 function commit(inp){const o=S.reg.get(inp.dataset.id);if(!o)return;const f=inp.dataset.f;let v=inp.value;
  if(inp.classList.contains('m')){const n=num(v);v=n==null?'':R(n*10)/10;inp.value=v;if(String(o[f])===String(v))return;snap()}
  else if(inp.dataset.num!=null)v=Number(v);
@@ -384,7 +401,7 @@ function pal(){return{wall:css('--wall'),floor:css('--floor'),acc:css('--accent'
 const LIGHT={wall:'#3c474e',floor:'#fffdf6',acc:'#f2b11f',mark:'#e8590c',fg:'#1a2227',mut:'#5a6870',grid:'#ece6d3',grid2:'#ddd3b4',stage:'#ffffff',panel:'#ffffff'};
 function draw(){if(S.screen!=='edit'||cv.hidden)return;const r=room();const d=cv.width/cv.getBoundingClientRect().width||1;
  ctx.setTransform(1,0,0,1,0,0);const P=pal();ctx.fillStyle=P.stage;ctx.fillRect(0,0,cv.width,cv.height);if(!r)return;
- ctx.setTransform(d*V.s,0,0,d*V.s,d*V.ox,d*V.oy);const k=1/V.s;const o={k,P,sel:S.sel,act:S.active?.dataset.id,live:act,view:V,cw:cv.width/d,ch:cv.height/d};
+ ctx.setTransform(d*V.s,0,0,d*V.s,d*V.ox,d*V.oy);const k=1/V.s;const o={k,P,sel:S.hov||S.sel,act:S.active?.dataset.id,live:act,view:V,cw:cv.width/d,ch:cv.height/d};
  if(S.mode==='plan')drawPlan(ctx,r,o);if(S.mode==='elev')drawElev(ctx,r,S.wid,o);if(S.mode==='psk')drawPsk(ctx,r.psk.find(x=>x.id===S.pskid),o);hint()}
 
 /* ---------- рисуване: общи ---------- */
