@@ -61,7 +61,7 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 #tgt{flex:none;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v24</b></small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v25</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt" title="Свържи ролетката" aria-label="Ролетка"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3" fill="currentColor"/><rect x="11.5" y="6" width="9" height="6" rx="1" style="fill:var(--btd,#fff)" opacity=".92"/><circle cx="16" cy="17" r="2.2" style="fill:var(--btd,#fff)" opacity=".92"/><rect x="12" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><rect x="17" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><path d="M16 3V0" stroke="#e8590c" stroke-width="2"/><circle cx="16" cy="1" r="1.3" fill="#e8590c"/></svg></button>
  <div class="meter" id="meter">—<small>мм</small></div>
@@ -368,16 +368,26 @@ const ti=(o,f,ph='')=>`<input class="t" data-id="${o.id}" data-f="${f}" value="$
 
 /* =================== ГЕОМЕТРИЯ =================== */
 // План: „показни“ единици ≈ мм от рисунката. Мерените стени задават мащаба s (реални мм за единица).
+// затваряне на измерена стая: дължините остават точни, малката разлика се поема от ъглите (най-малка промяна)
+function closeAngles(L,th){let t=th.slice();for(let it=0;it<8;it++){let gx=0,gy=0;for(let i=0;i<L.length;i++){gx+=L[i]*Math.cos(t[i]);gy+=L[i]*Math.sin(t[i])}
+ if(hyp(gx,gy)<.01)break;let a=0,b=0,c=0;const J=L.map((l,i)=>[-l*Math.sin(t[i]),l*Math.cos(t[i])]);for(const[jx,jy]of J){a+=jx*jx;b+=jx*jy;c+=jy*jy}
+ const det=a*c-b*b;if(Math.abs(det)<1e-9)return null;const lx=(c*gx-b*gy)/det,ly=(-b*gx+a*gy)/det;t=t.map((v,i)=>v-(J[i][0]*lx+J[i][1]*ly))}return t}
 function geo(r){
  const W=r.walls;const ratios=W.filter(w=>num(w.len)>0&&w.dl>0).map(w=>num(w.len)/w.dl).sort((a,b)=>a-b);
- const s=ratios.length?ratios[Math.floor(ratios.length/2)]:null,sc=s||1;let p=[...r.start];const ws=[];
- W.forEach((w,i)=>{const a=w.ang*D2R,d=[Math.cos(a),Math.sin(a)],m=num(w.len)>0,Ld=m?num(w.len)/sc:w.dl;const p1=[p[0]+d[0]*Ld,p[1]+d[1]*Ld];ws.push({w,i,n:i+1,p0:p,p1,d,Ld,L:Ld*sc,meas:m});p=p1});
+ const s=ratios.length?ratios[Math.floor(ratios.length/2)]:null,sc=s||1;const n=W.length;
+ const Lr=W.map(w=>num(w.len)>0?num(w.len):w.dl*sc);let ang=W.map(w=>w.ang);
+ const known=n>0&&W.every(w=>num(w.len)>0);let gap0=0,adj=false;
+ if(r.closed&&n>=3){let gx=0,gy=0;W.forEach((w,i)=>{gx+=Lr[i]*Math.cos(w.ang*D2R);gy+=Lr[i]*Math.sin(w.ang*D2R)});gap0=hyp(gx,gy);
+  if(known&&gap0>.5){const t=closeAngles(Lr,ang.map(a=>a*D2R));if(t&&t.every((v,i)=>Math.abs(nAng(v/D2R-ang[i]))<6)){ang=t.map(v=>v/D2R);adj=true}}}
+ let p=[...r.start];const ws=[];
+ W.forEach((w,i)=>{const a=ang[i]*D2R,d=[Math.cos(a),Math.sin(a)],m=num(w.len)>0,Ld=Lr[i]/sc;const p1=[p[0]+d[0]*Ld,p[1]+d[1]*Ld];ws.push({w,i,n:i+1,p0:p,p1,d,Ld,L:Lr[i],meas:m,a:ang[i]});p=p1});
  let A=0;const vs=ws.map(x=>x.p0).concat([p]);for(let i=0;i<vs.length-1;i++)A+=vs[i][0]*vs[i+1][1]-vs[i+1][0]*vs[i][1];
- const cw=ws.length<2||A>=0;const n=ws.length;
+ const cw=ws.length<2||A>=0;
  ws.forEach((x,i)=>{const[dx,dy]=x.d;x.inn=cw?[-dy,dx]:[dy,-dx];x.ext=[-x.inn[0],-x.inn[1]];
   const nx=ws[i+1]||(r.closed?ws[0]:null),pv=ws[i-1]||(r.closed?ws[n-1]:null);
-  x.tNext=nx?(cw?1:-1)*nAng(nx.w.ang-x.w.ang):0;x.tPrev=pv?(cw?1:-1)*nAng(x.w.ang-pv.w.ang):0});
- return{ws,s,sc,cw,end:p,gap:r.closed&&n?hyp(p[0]-r.start[0],p[1]-r.start[1])*sc:0,known:n&&ws.every(x=>x.meas)}}
+  x.tNext=nx?(cw?1:-1)*nAng(nx.a-x.a):0;x.tPrev=pv?(cw?1:-1)*nAng(x.a-pv.a):0;x.corner=pv?180-x.tPrev:null});
+ const gap=r.closed&&n?hyp(p[0]-r.start[0],p[1]-r.start[1])*sc:0;
+ return{ws,s,sc,cw,end:adj?[...r.start]:p,gap:adj?0:gap,gap0,adj,known}}
 const H_=r=>num(r.height)||2600;
 function ev(e,f){const t=TYPES[e.type]||TYPES.other;const v=num(e[f]);if(v!=null)return v;if(f==='y'&&e.ez!=null)return e.ez;if(f==='h'&&e.type==='column')return null;return t.def[f]??0}
 // положение на елемента по стената: a0 – начало (или център при точки) от p0, в показни единици
@@ -475,6 +485,7 @@ function drawPlan(c,r,o){const{k,P}=o;const G=geo(r);
   const q25=[gw.p0[0]+gw.d[0]*Math.min(gw.Ld*.22,90*k+gw.Ld*.1),gw.p0[1]+gw.d[1]*Math.min(gw.Ld*.22,90*k+gw.Ld*.1)];const ip=[q25[0]+gw.inn[0]*30*k,q25[1]+gw.inn[1]*30*k];c.fillStyle=tg?P.mark:P.acc;c.beginPath();c.arc(ip[0],ip[1],13*k,0,7);c.fill();label(c,String(gw.n),ip[0],ip[1]+.5*k,o,{bg:false,col:'#1d1d1f',size:14,font:'IBM Plex Sans Condensed, sans-serif'});
   const ep=[mid[0]+gw.ext[0]*24*k,mid[1]+gw.ext[1]*24*k];let ang=Math.atan2(gw.d[1],gw.d[0]);if(ang>Math.PI/2+.01||ang<-Math.PI/2-.01)ang+=Math.PI;
   const t=gw.meas?String(R(gw.L)):G.s?'~'+R(gw.L/10)*10:'?';label(c,t,ep[0],ep[1],o,{col:gw.meas?P.fg:P.mark,rot:ang,size:gw.meas?15:13,bold:gw.meas?600:500,font:'IBM Plex Mono, monospace'})}
+ if(G.adj)for(const gw of G.ws){const dv=Math.abs(gw.corner-90*Math.round(gw.corner/90));if(dv<.2)continue;const pv=G.ws[(gw.i-1+G.ws.length)%G.ws.length];const bis=[gw.inn[0]+pv.inn[0],gw.inn[1]+pv.inn[1]];const bl=hyp(...bis)||1;label(c,(Math.round(gw.corner*10)/10).toString().replace('.',',')+'°',gw.p0[0]+bis[0]/bl*34*k,gw.p0[1]+bis[1]/bl*34*k,o,{size:11,col:dv>1.5?P.mark:P.mut,font:'IBM Plex Mono, monospace',bold:500})}
  if(!r.closed&&G.ws.length){c.fillStyle=P.acc;c.strokeStyle='#1d1d1f';c.lineWidth=1.5*k;for(const p of[r.start,G.end]){c.beginPath();c.arc(p[0],p[1],9*k,0,7);c.fill();c.stroke()}}
  for(const p of r.pens)drawPen(c,p,o);for(const d of r.dims)drawDim(c,d,o);for(const t of r.texts)drawText(c,t,o);drawLive(c,o)}
 function drawElPlan(c,e,gw,G,o){const{k,P}=o;const t=TYPES[e.type]||TYPES.other;const{a0,wd}=elPos(e,gw,G);const[dx,dy]=gw.d,[nx,ny]=gw.inn;
@@ -662,7 +673,7 @@ function renderInsp(){const ae=document.activeElement;if(ae&&$('#insp').contains
  else x=roomPanel(r,G);
  el.innerHTML=x;const op=S.pin||(!!h&&S.mode!=='3d'&&S.mode!=='photos');const wk=$('.work');if(wk.classList.contains('open')!==op){wk.classList.toggle('open',op)}const h3=$('#insp h3');if(h3)h3.insertAdjacentHTML('beforeend','<button class="xcl" id="xcl" title="Скрий панела">×</button>');bindInsp()}
 function elList(r,w){const E=r.els.filter(e=>e.wall===w.id);if(!E.length)return'';return`<div><p class="cap">По стената</p><div class="ellist">${E.map(e=>{const t=TYPES[e.type]||TYPES.other;return`<button data-sel="${e.id}"><i style="background:${t.c}"></i>${t.n}<span>${t.pt?(t.round?'⌀'+fmt(e.w)+' · ':'')+fmt(e.x)+' / h'+fmt(e.y):fmt(e.w)+'×'+fmt(e.h)}</span></button>`}).join('')}</div></div>`}
-function roomPanel(r,G){const n=r.walls.length;const cl=!n?'':!r.closed&&r.open?`<div class="close ok">Отворена стая – ${n} стени, без стена между жълтите точки.</div>`:!r.closed?`<div class="close">Стаята не е затворена – ${n} стени.</div>`:!G.known?`<div class="close">Мери стените: ${G.ws.filter(x=>!x.meas).map(x=>x.n).join(', ')}.</div>`:G.gap<=10?`<div class="close ok">Стаята се затваря – разлика ${R(G.gap)} мм.</div>`:`<div class="close">Стаята не се затваря с ${R(G.gap)} мм – провери размер или ъгъл. Реалните ъгли рядко са точно 90°.</div>`;
+function roomPanel(r,G){const n=r.walls.length;const cl=!n?'':!r.closed&&r.open?`<div class="close ok">Отворена стая – ${n} стени, без стена между жълтите точки.</div>`:!r.closed?`<div class="close">Стаята не е затворена – ${n} стени.</div>`:!G.known?`<div class="close">Мери стените: ${G.ws.filter(x=>!x.meas).map(x=>x.n).join(', ')}.</div>`:G.adj?`<div class="close ${G.ws.some(x=>Math.abs(x.corner-90*Math.round(x.corner/90))>1.5)?'':'ok'}">Стаята е затворена по точните дължини (разлика ${R(G.gap0)} мм, поета от ъглите).<br>Реални ъгли: ${G.ws.map(x=>x.n+': '+(Math.round(x.corner*10)/10).toString().replace('.',',')+'°').join(' · ')}${G.ws.some(x=>Math.abs(x.corner-90*Math.round(x.corner/90))>1.5)?'<br><b>Ъгъл над 1,5° от правия – провери размерите.</b>':''}</div>`:G.gap<=10?`<div class="close ok">Стаята се затваря – разлика ${R(G.gap)} мм.</div>`:`<div class="close">Стаята не се затваря с ${R(G.gap)} мм – провери размер или ъгъл. Реалните ъгли рядко са точно 90°.</div>`;
  return`<h3>${esc(r.name)}</h3><div class="g2"><label class="f">Име${ti(r,'name')}</label><label class="f">Височина на стаята${mi(r,'height','височина на стаята')}</label></div>${cl}
  ${n&&!r.closed?`<label class="sw"><input type="checkbox" id="ropen" ${r.open?'checked':''}> Отворена стая (няма стена между точките)</label>`:''}
  <label class="f">Бележки<textarea data-id="${r.id}" data-f="notes">${esc(r.notes)}</textarea></label>
@@ -801,11 +812,11 @@ async function openReport(){S.screen='report';document.body.classList.remove('ap
    <img src="${img}" class="big">
    ${E.length?`<table><thead><tr><th>Елемент</th><th class="n">От ляво</th><th class="n">Ширина</th><th class="n">Височина</th><th class="n">От пода</th><th class="n">Дълбочина</th><th>Бележка</th></tr></thead><tbody>${E.map(e=>{const t=TYPES[e.type]||TYPES.other;return`<tr><td>${t.n}</td>${['x','w','h','y','d'].map(f=>`<td class="n">${t.f.includes(f)?fmt(e[f]):''}</td>`).join('')}<td>${e.type==='doorwin'?'врата '+fmt(ev(e,'dw'))+(e.side==='R'?' отдясно':' отляво')+'; прозорец от пода '+fmt(ev(e,'y'))+(e.note?'; ':''):''}${esc(e.note)}</td></tr>`}).join('')}</tbody></table>`:'<p class="muted">Няма елементи по стената.</p>'}
    ${pw.length?`<div class="imgs">${pw.map(x=>`<figure style="margin:0"><img src="${x.src}"><figcaption class="muted" style="font-size:13px">${esc(x.caption)}</figcaption></figure>`).join('')}</div>`:''}</section>`}).join('');
-  const walls=G.ws.map(gw=>`<tr><td>${gw.n}</td><td class="n">${gw.meas?R(gw.L):'~'+R(gw.L)+' (не е мерена)'}</td><td class="n">${gw.n>1||r.closed?R(gw.tPrev)+'°':''}</td><td>${esc(gw.w.notes)}</td></tr>`).join('');
+  const walls=G.ws.map(gw=>`<tr><td>${gw.n}</td><td class="n">${gw.meas?R(gw.L):'~'+R(gw.L)+' (не е мерена)'}</td><td class="n">${gw.corner!=null?(Math.round(gw.corner*10)/10).toString().replace('.',',')+'°':''}</td><td>${esc(gw.w.notes)}</td></tr>`).join('');
   const els=G.ws.flatMap(gw=>r.els.filter(e=>e.wall===gw.w.id).map(e=>{const t=TYPES[e.type]||TYPES.other;return`<tr><td>${gw.n}</td><td>${t.n}</td>${['x','w','h','y','d'].map(f=>`<td class="n">${t.f.includes(f)?fmt(e[f]):''}</td>`).join('')}<td>${e.type==='doorwin'?'врата '+fmt(ev(e,'dw'))+(e.side==='R'?' отдясно':' отляво')+'; прозорец от пода '+fmt(ev(e,'y'))+(e.note?'; ':''):''}${esc(e.note)}</td></tr>`})).join('');
   const psk=[];for(const k of r.psk){const c=document.createElement('canvas');await renderPskTo(c,k,1200);psk.push(`<figure style="margin:0"><img src="${c.toDataURL('image/jpeg',.85)}"><figcaption class="muted" style="font-size:13px">${esc(k.name)}</figcaption></figure>`)}
   const phs=ph.filter(x=>x.rid===r.id&&!x.hidden).map(x=>`<figure style="margin:0"><img src="${x.src}"><figcaption class="muted" style="font-size:13px">${esc(x.caption)}${x.wid?' · стена '+(r.walls.findIndex(w=>w.id===x.wid)+1):''}</figcaption></figure>`).join('');
-  h+=`<section class="card pg"><h2 class="h1" style="font-size:24px">${esc(r.name)}</h2><p>Височина: <b>${fmt(r.height)}</b> мм${r.closed&&G.known?` · затваряне ${R(G.gap)} мм`:''}</p>${planImg?`<img src="${planImg}" class="big plan">`:''}
+  h+=`<section class="card pg"><h2 class="h1" style="font-size:24px">${esc(r.name)}</h2><p>Височина: <b>${fmt(r.height)}</b> мм${r.closed&&G.known?` · разлика при затваряне ${R(G.gap0)} мм`:''}</p>${planImg?`<img src="${planImg}" class="big plan">`:''}
   <table><thead><tr><th>Стена</th><th class="n">Дължина, мм</th><th class="n">Ъгъл</th><th>Бележка</th></tr></thead><tbody>${walls}</tbody></table>
   ${els?`<table><thead><tr><th>Стена</th><th>Елемент</th><th class="n">От ляво</th><th class="n">Ширина</th><th class="n">Височина</th><th class="n">От пода</th><th class="n">Дълбочина</th><th>Бележка</th></tr></thead><tbody>${els}</tbody></table>`:''}
   ${r.dims.length?`<table><tbody>${r.dims.map(d=>`<tr><td>${esc(d.lb||'размер')}</td><td class="n">${fmt(d.v)}</td></tr>`).join('')}</tbody></table>`:''}${r.notes?`<p>${esc(r.notes)}</p>`:''}
@@ -852,11 +863,11 @@ async function buildPdf(p){const W=1754,H=1240,M=64;const pages=[];const ph=awai
  let first=true;
  for(const r of p.rooms){const G=geo(r);const H0=H_(r);
   // страница с плана
-  let x=page(r.name,'h '+fmt(r.height)+' мм'+(r.closed&&G.known?' · затваряне '+R(G.gap)+' мм':''));let top=M+70;
+  let x=page(r.name,'h '+fmt(r.height)+' мм'+(r.closed&&G.known?' · разлика при затваряне '+R(G.gap0)+' мм':''));let top=M+70;
   if(first){F(x,24,600);x.fillText(fit(p.client||'Обект',x,W*.6),M,top+20);F(x,18);x.fillStyle='#5a6870';x.fillText(fit([p.address,p.phone,'замерено '+(p.date||''),p.designer?'дизайнер: '+p.designer:''].filter(Boolean).join(' · '),x,W-2*M),M,top+48);if(p.notes)x.fillText(fit(p.notes,x,W-2*M),M,top+74);x.fillStyle='#1a2227';top+=p.notes?96:70;first=false}
   if(G.ws.length){const xs=[],ys=[];G.ws.forEach(q=>{xs.push(q.p0[0],q.p1[0]);ys.push(q.p0[1],q.p1[1])});r.dims.forEach(d=>{xs.push(d.a[0],d.b[0]);ys.push(d.a[1],d.b[1])});const sp=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))*.1;
    const pi=renderTo((c,o)=>drawPlan(c,r,o),[Math.min(...xs)-sp,Math.min(...ys)-sp,Math.max(...xs)+sp,Math.max(...ys)+sp],1500,1100,30);await img(x,pi,M,top,W*.6-M,H-M-40-top)}
-  let rows=G.ws.map(gw=>[String(gw.n),gw.meas?String(R(gw.L)):'~'+R(gw.L),gw.n>1||r.closed?R(gw.tPrev)+'°':'',gw.w.notes||'']);
+  let rows=G.ws.map(gw=>[String(gw.n),gw.meas?String(R(gw.L)):'~'+R(gw.L),gw.corner!=null?(Math.round(gw.corner*10)/10).toString().replace('.',',')+'°':'',gw.w.notes||'']);
   let t=table(x,[{t:'Стена',w:80},{t:'Дължина, мм',w:170,r:1},{t:'Ъгъл',w:90,r:1},{t:'Бележка',w:260}],rows,top,W*.6+20,W*.4-M-20,()=>page(r.name+' (продълж.)'));
   if(r.dims.length)t=table(t.x,[{t:'Размер',w:340},{t:'мм',w:150,r:1}],r.dims.map(d=>[d.lb||'размер',fmt(d.v)]),t.y+24,W*.6+20,W*.4-M-20,()=>page(r.name+' (продълж.)'));
   if(r.notes){F(t.x,18);t.x.fillStyle='#5a6870';t.x.fillText(fit(r.notes,t.x,W*.4-M-20),W*.6+20,t.y+30);t.x.fillStyle='#1a2227'}
