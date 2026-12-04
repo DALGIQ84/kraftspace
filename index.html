@@ -54,7 +54,8 @@ button{cursor:pointer}
 #strip{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:5px max(14px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid var(--line);min-height:42px;font-size:13px}
 #strip .h{color:var(--muted);flex:none}
 #strip button{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:3px 10px;min-height:32px;font-family:var(--f-mono);font-weight:500}
-#strip button[data-mm]{touch-action:none;cursor:grab}
+#strip,#strip *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#strip button[data-mm]{touch-action:none;cursor:grab}
+body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body.app input,body.app textarea{-webkit-user-select:text;user-select:text}
 .ghost{position:fixed;z-index:70;transform:translate(-50%,-140%);background:var(--accent);color:#1d1d1f;font:600 20px var(--f-mono);padding:6px 14px;border-radius:8px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 #tgt{flex:none;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
@@ -298,6 +299,7 @@ function advance(a){const list=$$('#insp input.m');const i=list.indexOf(a);if(li
   for(let j=1;j<=n;j++){const k=i0+j;if(k>=n&&!r.closed)break;const w=r.walls[k%n];if(num(w.len)==null){select({k:'wall',id:w.id});setActive($('#insp input.m'));return}}
   toast('Всички стени са измерени');}
  setActive(null)}
+$('#strip').addEventListener('contextmenu',e=>e.preventDefault());$('#strip').addEventListener('selectstart',e=>e.preventDefault());
 function tapChip(mm){const a=S.active;if(a&&document.body.contains(a)){fill(a,mm);if(CFG.adv)advance(a)}else toast('Дръпни числото върху стена или размер')}
 let chip=null;
 $('#strip').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-mm]');if(!b)return;e.preventDefault();chip={mm:+b.dataset.mm,x:e.clientX,y:e.clientY,moved:false};try{b.setPointerCapture(e.pointerId)}catch(x){}});
