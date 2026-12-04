@@ -240,9 +240,21 @@ async function btConnect(){
  let dev;
  try{dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Bosch'},{namePrefix:'GLM'},{namePrefix:'PLR'},{services:[SVC[0].s]},{services:[SVC[1].s]}],optionalServices:SVC.map(x=>x.s)})}
  catch(e){blog('requestDevice: '+e.name+' '+e.message);if(/cancel/i.test(e.message))return;if(e.name==='SecurityError'||e.name==='NotAllowedError'){btHelp();return}toast('Bluetooth: '+e.message);return}
- BT.dev=dev;BT.manual=false;blog('Устройство: '+dev.name);dev.addEventListener('gattserverdisconnected',onDisc);await gattSetup();
+ BT.dev=dev;BT.manual=false;blog('Устройство: '+dev.name);try{localStorage.setItem('ks-bt-id',dev.id)}catch(e){}dev.addEventListener('gattserverdisconnected',onDisc);await gattSetup();
 }
-async function gattSetup(){BT.state='wait';btUI();
+
+/* автоматично свързване с вече разрешената ролетка */
+async function btAuto(){if(!navigator.bluetooth?.getDevices)return blog('Авто: браузърът не поддържа getDevices');
+ let ds=[];try{ds=await navigator.bluetooth.getDevices()}catch(e){return blog('Авто: '+e.message)}
+ if(!ds.length)return blog('Авто: няма запомнена ролетка – натисни „Свържи ролетката“ веднъж');
+ let id=null;try{id=localStorage.getItem('ks-bt-id')}catch(e){}const dev=ds.find(d=>d.id===id)||ds[0];
+ BT.dev=dev;BT.manual=false;dev.removeEventListener('gattserverdisconnected',onDisc);dev.addEventListener('gattserverdisconnected',onDisc);blog('Авто: опит към '+(dev.name||dev.id));
+ watchAdv(dev);try{await gattSetup(true)}catch(e){}}
+let advOn=false;
+async function watchAdv(dev){if(advOn||!dev.watchAdvertisements)return;try{dev.addEventListener('advertisementreceived',()=>{if(BT.state==='off'&&!BT.manual){blog('Авто: ролетката се появи');gattSetup(true)}});await dev.watchAdvertisements();advOn=true;blog('Авто: чакам ролетката да се включи')}catch(e){blog('Авто: watchAdvertisements '+e.message)}}
+setInterval(()=>{if(BT.dev&&BT.state==='off'&&!BT.manual&&document.visibilityState==='visible')gattSetup(true)},15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&BT.dev&&BT.state==='off'&&!BT.manual)gattSetup(true)});
+let busy=false;async function gattSetup(quiet){if(busy||BT.state==='on')return;busy=true;BT.state='wait';btUI();
  try{const srv=await BT.dev.gatt.connect();let svc=null,def=null;
   for(const d of SVC){try{svc=await srv.getPrimaryService(d.s);def=d;break}catch(e){}}
   if(!svc)throw new Error('ролетката няма услугата за измерване');blog('Услуга: '+def.s);
@@ -252,10 +264,10 @@ async function gattSetup(){BT.state='wait';btUI();
    if((p.write||p.writeWithoutResponse)&&(!BT.wr||c.uuid===def.w))BT.wr=c}
   BT.buf=[];await btWrite([0xC0,0x55,0x02,0x01,0x00,0x1A]);
   BT.state='on';BT.retry=0;btUI();beep();keepAwake();toast('Ролетката е свързана – мери с бутона на ролетката');
- }catch(e){blog('Грешка: '+e.message);BT.state='off';btUI();toast('Неуспешно свързване: '+e.message)}}
+ }catch(e){blog('Грешка: '+e.message);BT.state='off';btUI();if(!quiet)toast('Неуспешно свързване: '+e.message)}finally{busy=false}}
 async function btWrite(b){const c=BT.wr;if(!c)return;const d=new Uint8Array(b);blog('→ '+hex(d));if(c.properties.write&&c.writeValueWithResponse)return c.writeValueWithResponse(d);if(c.writeValueWithoutResponse)return c.writeValueWithoutResponse(d);return c.writeValue(d)}
 function onDisc(){blog('Връзката прекъсна');BT.state='off';btUI();try{wake?.release()}catch(e){}wake=null;if(BT.manual)return;
- if(BT.retry<3){BT.retry++;toast('Връзката прекъсна – свързвам отново…');setTimeout(()=>BT.dev&&gattSetup(),1500*BT.retry)}else toast('Ролетката е изключена. Включи я и натисни „Свържи ролетката“.')}
+ toast('Ролетката се изключи – ще се свърже сама, когато я включиш');setTimeout(()=>BT.dev&&!BT.manual&&gattSetup(true),1500)}
 function onData(e){const dv=e.target.value;const v=new Uint8Array(dv.buffer.slice(dv.byteOffset,dv.byteOffset+dv.byteLength));blog('← '+hex(v));BT.buf.push(...v);parseBuf()}
 function parseBuf(){const b=BT.buf;for(let g=0;g<50&&b.length;g++){const i=b.indexOf(0xC0);if(i<0){b.length=0;return}if(i>0)b.splice(0,i);if(b.length<3)return;if(b[1]!==0x55){b.shift();continue}
  const len=b[2],tot=4+len;if(len>60){b.shift();continue}if(b.length<tot)return;const fr=b.splice(0,tot);if(len<8)continue;
@@ -753,7 +765,7 @@ $('#setb').onclick=()=>{const fr=(()=>{try{return self!==top}catch(e){return tru
   const mk=(ang,dl,len)=>({...newWall({ang,len:dl}),len});r.walls=[mk(0,3600,3620),mk(90,2200,''),mk(180,1200,''),mk(90,700,''),mk(180,2400,''),mk(-90,2900,'')];
   const w=r.walls;r.els.push({id:uid(),type:'window',wall:w[0].id,pf:.3,x:1150,w:1400,h:1450,y:900,d:'',note:''},{id:uid(),type:'water',wall:w[0].id,pf:.55,x:1850,y:450,w:'',h:'',d:'',note:'студена/топла'},{id:uid(),type:'socket',wall:w[1].id,pf:.4,x:'',y:1100,w:'',h:'',d:'',note:'двоен'},{id:uid(),type:'door',wall:w[4].id,pf:.55,x:'',w:900,h:2050,y:'',d:'',note:''},{id:uid(),type:'radiator',wall:w[5].id,pf:.3,x:'',w:'',h:'',y:'',d:'',note:''});
   await dbPut('projects',{id:uid(),client:'Пример – може да се изтрие',phone:'',address:'ул. Примерна 1',designer:'',date:today(),notes:'Пример: първата стена е мерена, другите са по рисунката.',rooms:[r],created:Date.now(),updated:Date.now()})}}catch(e){}
- showList();
+ showList();btAuto();
  try{if('serviceWorker' in navigator&&location.protocol==='https:'&&self===top)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}catch(e){}})();
 }
 </script>
