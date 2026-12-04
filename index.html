@@ -83,12 +83,13 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--
 
 <style>
 #ed{display:grid;grid-template-rows:auto minmax(0,1fr);height:calc(100dvh - 104px)}
+body.app{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:none}body.app>.top,body.app>#strip{flex:none}body.app #ed{flex:1 1 auto;min-height:0;height:auto}
 .rtabs{display:flex;gap:6px;align-items:center;padding:8px max(14px,env(safe-area-inset-left)) 0;overflow-x:auto}
 .rtabs .rt{flex:none;border:1px solid var(--line);border-bottom:0;background:var(--bg);border-radius:8px 8px 0 0;padding:8px 16px;min-height:42px;font-weight:500}
 .rtabs .rt.on{background:var(--panel);box-shadow:inset 0 3px 0 var(--accent)}
 .rtabs .sp{flex:1}
-.work{display:grid;grid-template-columns:64px minmax(0,1fr) 340px;gap:0;min-height:0;background:var(--panel);border-top:1px solid var(--line)}
-@media(max-width:1000px){#ed{height:auto}.work{grid-template-columns:58px minmax(0,1fr)}.insp{grid-column:1/-1;border-left:0!important;border-top:1px solid var(--line)}.stagecol{height:62vh}}
+.work{display:grid;grid-template-columns:64px minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr);gap:0;min-height:0;background:var(--panel);border-top:1px solid var(--line)}
+@media(max-width:1000px){.work{grid-template-columns:58px minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(170px,40%)}.insp{grid-column:1/-1;border-left:0!important;border-top:1px solid var(--line)}}
 .rail{display:flex;flex-direction:column;gap:4px;padding:8px 6px;border-right:1px solid var(--line);overflow-y:auto;align-items:stretch}
 .rail button{border:0;border-radius:8px;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;min-height:54px;font-size:10.5px;color:var(--fg)}
 .rail button:hover{background:var(--field)}
@@ -111,7 +112,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--
 .pal{position:absolute;left:4px;top:120px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.15);width:300px}
 .pal button{border:1px solid var(--line);background:var(--field);border-radius:6px;min-height:44px;display:flex;align-items:center;gap:8px;padding:4px 8px;text-align:left;font-size:14px}
 .pal i{width:12px;height:12px;border-radius:3px;flex:none}
-.insp{border-left:1px solid var(--line);overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.insp{border-left:1px solid var(--line);overflow-y:auto;min-height:0;overscroll-behavior:contain;padding:12px;display:flex;flex-direction:column;gap:12px}
 .insp h3{font-family:var(--f-display);font-weight:600;font-size:20px;margin:0;display:flex;align-items:center;gap:8px}
 .num{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:600;font-size:16px;padding:0 6px}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -289,7 +290,7 @@ function onMeasure(mm){S.last.unshift(mm);S.last=S.last.slice(0,14);strip();beep
  if(!(a&&document.body.contains(a))&&S.sel&&['wall','el','dim'].includes(S.sel.k)){const m=$('#insp input.m');if(m){setActive(m);fill(m,mm);if(CFG.adv)advance(m);return}}
  if(a&&document.body.contains(a)){fill(a,mm);if(CFG.adv)advance(a)}else toast(`${mm} мм – докосни стена или поле, после числото в „Последни“`)}
 function fill(a,mm){a.value=mm;commit(a);a.classList.remove('flash');void a.offsetWidth;a.classList.add('flash')}
-function setActive(el){if(S.active&&S.active!==el)S.active.classList.remove('tgt');S.active=el;if(el){el.classList.add('tgt');el.scrollIntoView({block:'nearest'})}tgt();drawSoon()}
+function setActive(el){if(S.active&&S.active!==el)S.active.classList.remove('tgt');S.active=el;if(el){el.classList.add('tgt');const pn=el.closest('.insp');if(pn){const a=el.getBoundingClientRect(),b=pn.getBoundingClientRect();if(a.top<b.top||a.bottom>b.bottom)pn.scrollTop+=a.top-b.top-40}}tgt();drawSoon()}
 function advance(a){const list=$$('#insp input.m');const i=list.indexOf(a);if(list[i+1]){setActive(list[i+1]);return}
  const r=room();if(S.sel?.k==='wall'&&S.mode==='plan'){const n=r.walls.length,i0=r.walls.findIndex(w=>w.id===S.sel.id);
   for(let j=1;j<=n;j++){const k=i0+j;if(k>=n&&!r.closed)break;const w=r.walls[k%n];if(num(w.len)==null){select({k:'wall',id:w.id});setActive($('#insp input.m'));return}}
@@ -679,7 +680,7 @@ async function show3D(){const r=room();const host=$('#v3');stop3D();host.innerHT
  V3=()=>{ro.disconnect();ctl.dispose();ren.dispose();scene.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}})}}
 
 /* =================== ОБЕКТИ =================== */
-async function showList(){S.screen='list';stop3D();$('#ed').hidden=true;$('#rep').hidden=true;const m=$('#list');m.hidden=false;crumb();
+async function showList(){S.screen='list';document.body.classList.remove('app');stop3D();$('#ed').hidden=true;$('#rep').hidden=true;const m=$('#list');m.hidden=false;crumb();
  const all=(await dbAll('projects')).sort((a,b)=>(b.updated||0)-(a.updated||0));const q=S.q.toLowerCase();const L=all.filter(p=>!q||[p.client,p.address,p.designer,p.phone].join(' ').toLowerCase().includes(q));
  m.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h1 class="h1">Обекти</h1><button class="btn primary" id="np">＋ Нов обект</button></div>
  <input class="t" id="q" placeholder="Търси по клиент, адрес, дизайнер…" value="${esc(S.q)}" style="margin-bottom:12px">
@@ -692,7 +693,7 @@ function thumb(c,r){const d=2;c.width=96*d;c.height=86*d;const x=c.getContext('2
  const b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];const s=Math.min((c.width-24)/Math.max(b[2]-b[0],1),(c.height-24)/Math.max(b[3]-b[1],1));
  x.setTransform(s,0,0,s,c.width/2-(b[0]+b[2])/2*s,c.height/2-(b[1]+b[3])/2*s);x.strokeStyle=css('--wall');x.lineWidth=5/s;x.lineCap='square';x.beginPath();G.ws.forEach((q,i)=>{if(!i)x.moveTo(...q.p0);x.lineTo(...q.p1)});x.stroke()}
 async function openProject(id){S.project=await dbGet('projects',id);if(!S.project){showList();return}buildReg();S.screen='edit';S.rid=S.project.rooms[0]?.id||null;S.wid=null;S.mode='plan';S.views={};
- $('#list').hidden=true;$('#rep').hidden=true;$('#ed').hidden=false;rtabs();crumb();S.tool=room()?.walls.length?'sel':'wall';refresh();try{history.pushState({s:'edit'},'')}catch(e){}
+ $('#list').hidden=true;$('#rep').hidden=true;$('#ed').hidden=false;document.body.classList.add('app');rtabs();crumb();S.tool=room()?.walls.length?'sel':'wall';refresh();try{history.pushState({s:'edit'},'')}catch(e){}
  if(!S.project.rooms.length&&S.project.client)addRoom()}
 function projectDlg(isNew){const p=S.project;dbAll('projects').then(all=>{const des=[...new Set(all.map(x=>x.designer).filter(Boolean))];
  modal(`<h3 style="margin-top:0">${isNew?'Нов обект':'Обект'}</h3><div class="g2"><label class="f">Клиент${ti(p,'client','Име')}</label><label class="f">Телефон${ti(p,'phone')}</label><label class="f">Адрес${ti(p,'address')}</label><label class="f">Дизайнер<input class="t" list="dsl" data-id="${p.id}" data-f="designer" value="${esc(p.designer)}"></label><label class="f">Дата<input class="t" type="date" data-id="${p.id}" data-f="date" value="${esc(p.date)}"></label></div><datalist id="dsl">${des.map(d=>`<option value="${esc(d)}">`).join('')}</datalist>
@@ -702,12 +703,12 @@ function projectDlg(isNew){const p=S.project;dbAll('projects').then(all=>{const 
   $('#pok').onclick=()=>{closeModal();crumb();if(!p.rooms.length)addRoom()};$('#pexp').onclick=()=>exportData([p]);
   $('#pdel').onclick=async()=>{if(!await ask(`Да изтрия ли „${p.client||'обекта'}“ със всички размери и снимки?`,'Изтрий'))return;for(const ph of await photosOf(p.id))await dbDel('photos',ph.id);await dbDel('projects',p.id);S.project=null;showList()}})})}
 $('#home').onclick=()=>{if(S.screen!=='list')showList()};
-addEventListener('popstate',()=>{if(S.screen==='report'){S.screen='edit';$('#rep').hidden=true;$('#ed').hidden=false;crumb();refresh()}else if(S.screen==='edit')showList()});
+addEventListener('popstate',()=>{if(S.screen==='report'){S.screen='edit';$('#rep').hidden=true;$('#ed').hidden=false;document.body.classList.add('app');crumb();refresh()}else if(S.screen==='edit')showList()});
 
 /* =================== ОТЧЕТ =================== */
 function renderTo(fn,b,W,H,pad=30){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);const w=Math.max(b[2]-b[0],1),h=Math.max(b[3]-b[1],1);const s=Math.min((W-2*pad)/w,(H-2*pad)/h);
  x.setTransform(s,0,0,s,W/2-(b[0]+w/2)*s,H/2-(b[1]+h/2)*s);fn(x,{k:1/s*2.1,P:LIGHT,sel:null,act:null});return c.toDataURL('image/png')}
-async function openReport(){S.screen='report';stop3D();$('#ed').hidden=true;const m=$('#rep');m.hidden=false;crumb();try{history.pushState({s:'rep'},'')}catch(e){}m.innerHTML='<p class="muted">Подготовка…</p>';
+async function openReport(){S.screen='report';document.body.classList.remove('app');stop3D();$('#ed').hidden=true;const m=$('#rep');m.hidden=false;crumb();try{history.pushState({s:'rep'},'')}catch(e){}m.innerHTML='<p class="muted">Подготовка…</p>';
  const p=S.project;const ph=await photosOf(p.id);let h='';
  for(const r of p.rooms){const G=geo(r);let planImg='';if(G.ws.length){const xs=[],ys=[];G.ws.forEach(q=>{xs.push(q.p0[0],q.p1[0]);ys.push(q.p0[1],q.p1[1])});r.dims.forEach(d=>{xs.push(d.a[0],d.b[0]);ys.push(d.a[1],d.b[1])});const s=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))*.12;planImg=renderTo((x,o)=>drawPlan(x,r,o),[Math.min(...xs)-s,Math.min(...ys)-s,Math.max(...xs)+s,Math.max(...ys)+s],1400,1000)}
   const elevs=G.ws.filter(gw=>r.els.some(e=>e.wall===gw.w.id)||gw.w.ed.length||gw.w.ep.length).map(gw=>`<figure style="margin:0"><img src="${renderTo((x,o)=>drawElev(x,r,gw.w.id,o),[-450,-H_(r)-250,gw.L+150,450],1400,Math.min(900,R(1400*(H_(r)+700)/(gw.L+600))))}"><figcaption class="muted" style="font-size:13px">Развивка · стена ${gw.n}</figcaption></figure>`).join('');
