@@ -60,10 +60,11 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 #tgt{flex:none;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v16</b></small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v17</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt"><i></i><span>Свържи ролетката</span></button>
  <div class="meter" id="meter">—<small>мм</small></div>
+ <button class="btn sm" id="menub" hidden>Меню ▾</button>
  <button class="btn sm" id="setb" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <div id="strip"></div>
@@ -111,7 +112,8 @@ body.app{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:
 #phs{position:absolute;inset:0;overflow:auto;padding:12px}
 .hint{position:absolute;left:12px;top:10px;right:12px;pointer-events:none;font-size:14px;color:var(--muted);max-width:560px}
 .hint b{color:var(--fg)}
-.stage .fitb{position:absolute;right:10px;bottom:10px}.stage .panb{position:absolute;right:10px;top:10px}
+.stage .fitb{position:absolute;right:10px;bottom:10px}
+.menu{position:fixed;z-index:55;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;min-width:220px}.menu button{border:0;background:none;text-align:left;padding:10px 14px;min-height:46px;border-radius:6px;font-size:15px}.menu button:hover{background:var(--field)}.stage .panb{position:absolute;right:10px;top:10px}
 .work.open{grid-template-columns:64px minmax(0,1fr) 340px}.work:not(.open){grid-template-columns:64px minmax(0,1fr)}.work:not(.open) .insp{display:none}.work.open .panb{display:none}
 .insp .xcl{margin-left:auto;border:1px solid var(--line);background:var(--field);border-radius:6px;min-width:40px;min-height:36px;font-size:18px}
 body.app .brand span,body.app #crumb{display:none}
@@ -611,13 +613,17 @@ function hint(){const h=$('#hint');const r=room();if(!r||S.mode==='3d'||S.mode==
  if(S.mode==='elev'&&S.tool==='sel'&&!r.els.some(e=>e.wall===S.wid))t='Развивка на стената. С „Елемент“ сложи контакт, тръба, прозорец… и мери от левия ъгъл и от пода.';
  if(S.mode==='psk'&&S.tool==='sel')t='Избери „Размер“ и изтегли линия върху снимката.';
  h.innerHTML=t}
-function compactBars(on){const top=$('.top'),bt=$('#bt'),rt=$('#rtabs'),md=$('#modes'),st=$('#strip');
+function compactBars(on){$('#menub').hidden=!on;$('.menu')?.remove();const top=$('.top'),bt=$('#bt'),rt=$('#rtabs'),md=$('#modes'),st=$('#strip');
  if(on){top.insertBefore(rt,$('#crumb'));top.insertBefore(md,$('#crumb'));top.insertBefore(st,bt)}
  else{top.after(st);$('#ed').prepend(rt);$('.stagecol').prepend(md)}}
 $('#panb').onclick=()=>{S.pin=true;renderInsp()};
-function rtabs(){const p=S.project;$('#rtabs').innerHTML=p.rooms.map(r=>`<button class="rt ${r.id===S.rid?'on':''}" data-r="${r.id}">${esc(r.name)}</button>`).join('')+`<button class="btn sm" id="addr">＋ Стая</button><span class="sp"></span><button class="btn sm" id="pinfo">Обект</button><button class="btn sm" id="prep">Отчет</button>`;}
+function rtabs(){const p=S.project;$('#rtabs').innerHTML=p.rooms.map(r=>`<button class="rt ${r.id===S.rid?'on':''}" data-r="${r.id}">${esc(r.name)}</button>`).join('')+`<button class="btn sm" id="addr">＋ Стая</button>`;}
 $('#rtabs').onclick=async e=>{const b=e.target.closest('[data-r]');if(b){if(b.dataset.r===S.rid)return;S.rid=b.dataset.r;S.wid=null;setMode('plan');return}
- if(e.target.closest('#addr')){addRoom();return}if(e.target.closest('#pinfo')){projectDlg();return}if(e.target.closest('#prep')){openReport()}};
+ if(e.target.closest('#addr')){addRoom();return}};
+$('#menub').onclick=e=>{e.stopPropagation();if($('.menu')){$('.menu').remove();return}const b=$('#menub').getBoundingClientRect();const m=document.createElement('div');m.className='menu';m.style.top=(b.bottom+6)+'px';m.style.right=(innerWidth-b.right)+'px';
+ m.innerHTML='<button data-mn="obj">Обект – клиент, адрес, дизайнер</button><button data-mn="rep">Отчет / печат / DXF</button><button data-mn="exp">Архив на обекта</button><button data-mn="list">Всички обекти</button>';document.body.append(m);
+ m.onclick=ev=>{const x=ev.target.closest('[data-mn]');if(!x)return;m.remove();const k=x.dataset.mn;if(k==='obj')projectDlg();if(k==='rep')openReport();if(k==='exp')exportData([S.project]);if(k==='list')showList()}};
+document.addEventListener('click',e=>{const m=$('.menu');if(m&&!e.target.closest('.menu')&&!e.target.closest('#menub'))m.remove()});
 async function addRoom(){const names=['Кухня','Хол','Спалня','Детска','Баня','Коридор','Гардеробна','Офис'];
  modal(`<h3 style="margin-top:0">Ново помещение</h3><input class="t" id="rn" value="${S.project.rooms.length?'':'Кухня'}" placeholder="Име"><div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">${names.map(n=>`<button class="btn sm" data-n="${n}">${n}</button>`).join('')}</div><div style="text-align:right"><button class="btn primary" id="rok">Добави</button></div>`,b=>{
   b.onclick=e=>{const n=e.target.closest('[data-n]');if(n){$('#rn').value=n.dataset.n;return}if(e.target.closest('#rok')){const r=newRoom($('#rn').value.trim()||'Помещение');S.project.rooms.push(r);buildReg();save();closeModal();S.rid=r.id;S.wid=null;rtabs();setMode('plan')}}})}
