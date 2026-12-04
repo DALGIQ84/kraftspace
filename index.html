@@ -60,7 +60,7 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 #tgt{flex:none;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v13</b></small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v15</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt"><i></i><span>Свържи ролетката</span></button>
  <div class="meter" id="meter">—<small>мм</small></div>
@@ -145,7 +145,10 @@ input.m.flash{animation:fl .6s}@keyframes fl{0%{background:#9fe0b8}}
 #rep td.n,#rep th.n{text-align:right;font-family:var(--f-mono);white-space:nowrap}
 #rep .imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
 #rep img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
-@media print{.top,#strip,.noprint{display:none!important}body{background:#fff;color:#000}#rep{padding:0;max-width:none}#rep section{break-inside:avoid;border-color:#bbb}}
+#rep img.big{width:100%;display:block;border:1px solid var(--line);border-radius:6px;margin:10px 0}
+@page{size:A4 landscape;margin:10mm}
+#rep img.big.plan{max-width:900px}
+@media print{.pg{break-before:page}#rep>section:first-of-type+section.pg{break-before:auto}#rep>section:first-of-type+section.pg img.big{height:105mm}#rep img.big{height:128mm;width:100%;max-width:none;object-fit:contain;border:0}#rep tr{break-inside:avoid}.top,#strip,.noprint{display:none!important}body{background:#fff;color:#000}#rep{padding:0;max-width:none}#rep section{border:0;padding:0;margin:0}}
 </style>
 <div id="ed" hidden>
  <div class="rtabs" id="rtabs"></div>
@@ -755,20 +758,25 @@ addEventListener('popstate',()=>{if(S.screen==='report'){S.screen='edit';$('#rep
 
 /* =================== ОТЧЕТ =================== */
 function renderTo(fn,b,W,H,pad=30){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);const w=Math.max(b[2]-b[0],1),h=Math.max(b[3]-b[1],1);const s=Math.min((W-2*pad)/w,(H-2*pad)/h);
- x.setTransform(s,0,0,s,W/2-(b[0]+w/2)*s,H/2-(b[1]+h/2)*s);fn(x,{k:1/s*2.1,P:LIGHT,sel:null,act:null});return c.toDataURL('image/png')}
+ x.setTransform(s,0,0,s,W/2-(b[0]+w/2)*s,H/2-(b[1]+h/2)*s);fn(x,{k:1/s*Math.max(2,W/650),P:LIGHT,sel:null,act:null});return c.toDataURL('image/png')}
 async function openReport(){S.screen='report';document.body.classList.remove('app');stop3D();$('#ed').hidden=true;const m=$('#rep');m.hidden=false;crumb();try{history.pushState({s:'rep'},'')}catch(e){}m.innerHTML='<p class="muted">Подготовка…</p>';
  const p=S.project;const ph=await photosOf(p.id);let h='';
  for(const r of p.rooms){const G=geo(r);let planImg='';if(G.ws.length){const xs=[],ys=[];G.ws.forEach(q=>{xs.push(q.p0[0],q.p1[0]);ys.push(q.p0[1],q.p1[1])});r.dims.forEach(d=>{xs.push(d.a[0],d.b[0]);ys.push(d.a[1],d.b[1])});const s=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))*.12;planImg=renderTo((x,o)=>drawPlan(x,r,o),[Math.min(...xs)-s,Math.min(...ys)-s,Math.max(...xs)+s,Math.max(...ys)+s],1400,1000)}
-  const elevs=G.ws.filter(gw=>r.els.some(e=>e.wall===gw.w.id)||gw.w.ed.length||gw.w.ep.length).map(gw=>`<figure style="margin:0"><img src="${renderTo((x,o)=>drawElev(x,r,gw.w.id,o),[-450,-H_(r)-250,gw.L+150,450],1400,Math.min(900,R(1400*(H_(r)+700)/(gw.L+600))))}"><figcaption class="muted" style="font-size:13px">Развивка · стена ${gw.n}</figcaption></figure>`).join('');
+  const H0=H_(r);const wallPages=G.ws.map(gw=>{const W=1800,Ht=1000;const img=renderTo((x,o)=>drawElev(x,r,gw.w.id,o),[-380,-H0-300,gw.L+90,330],W,Ht,30);
+   const E=r.els.filter(e=>e.wall===gw.w.id);const pw=ph.filter(x=>x.rid===r.id&&x.wid===gw.w.id);
+   return`<section class="card pg"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h2 class="h1" style="font-size:24px;margin:0">${esc(r.name)} · стена ${gw.n}</h2><b style="font-family:var(--f-mono);font-size:20px">${gw.meas?R(gw.L):'~'+R(gw.L)} мм · h ${fmt(r.height)}</b></div>${gw.w.notes?`<p>${esc(gw.w.notes)}</p>`:''}
+   <img src="${img}" class="big">
+   ${E.length?`<table><thead><tr><th>Елемент</th><th class="n">От ляво</th><th class="n">Ширина</th><th class="n">Височина</th><th class="n">От пода</th><th class="n">Дълбочина</th><th>Бележка</th></tr></thead><tbody>${E.map(e=>{const t=TYPES[e.type]||TYPES.other;return`<tr><td>${t.n}</td>${['x','w','h','y','d'].map(f=>`<td class="n">${t.f.includes(f)?fmt(e[f]):''}</td>`).join('')}<td>${e.type==='doorwin'?'врата '+fmt(ev(e,'dw'))+(e.side==='R'?' отдясно':' отляво')+'; прозорец от пода '+fmt(ev(e,'y'))+(e.note?'; ':''):''}${esc(e.note)}</td></tr>`}).join('')}</tbody></table>`:'<p class="muted">Няма елементи по стената.</p>'}
+   ${pw.length?`<div class="imgs">${pw.map(x=>`<figure style="margin:0"><img src="${x.src}"><figcaption class="muted" style="font-size:13px">${esc(x.caption)}</figcaption></figure>`).join('')}</div>`:''}</section>`}).join('');
   const walls=G.ws.map(gw=>`<tr><td>${gw.n}</td><td class="n">${gw.meas?R(gw.L):'~'+R(gw.L)+' (не е мерена)'}</td><td class="n">${gw.n>1||r.closed?R(gw.tPrev)+'°':''}</td><td>${esc(gw.w.notes)}</td></tr>`).join('');
   const els=G.ws.flatMap(gw=>r.els.filter(e=>e.wall===gw.w.id).map(e=>{const t=TYPES[e.type]||TYPES.other;return`<tr><td>${gw.n}</td><td>${t.n}</td>${['x','w','h','y','d'].map(f=>`<td class="n">${t.f.includes(f)?fmt(e[f]):''}</td>`).join('')}<td>${e.type==='doorwin'?'врата '+fmt(ev(e,'dw'))+(e.side==='R'?' отдясно':' отляво')+'; прозорец от пода '+fmt(ev(e,'y'))+(e.note?'; ':''):''}${esc(e.note)}</td></tr>`})).join('');
   const psk=[];for(const k of r.psk){const c=document.createElement('canvas');await renderPskTo(c,k,1200);psk.push(`<figure style="margin:0"><img src="${c.toDataURL('image/jpeg',.85)}"><figcaption class="muted" style="font-size:13px">${esc(k.name)}</figcaption></figure>`)}
   const phs=ph.filter(x=>x.rid===r.id).map(x=>`<figure style="margin:0"><img src="${x.src}"><figcaption class="muted" style="font-size:13px">${esc(x.caption)}${x.wid?' · стена '+(r.walls.findIndex(w=>w.id===x.wid)+1):''}</figcaption></figure>`).join('');
-  h+=`<section class="card"><h2 class="h1" style="font-size:24px">${esc(r.name)}</h2><p>Височина: <b>${fmt(r.height)}</b> мм${r.closed&&G.known?` · затваряне ${R(G.gap)} мм`:''}</p>${planImg?`<img src="${planImg}" style="max-width:760px">`:''}
+  h+=`<section class="card pg"><h2 class="h1" style="font-size:24px">${esc(r.name)}</h2><p>Височина: <b>${fmt(r.height)}</b> мм${r.closed&&G.known?` · затваряне ${R(G.gap)} мм`:''}</p>${planImg?`<img src="${planImg}" class="big plan">`:''}
   <table><thead><tr><th>Стена</th><th class="n">Дължина, мм</th><th class="n">Ъгъл</th><th>Бележка</th></tr></thead><tbody>${walls}</tbody></table>
   ${els?`<table><thead><tr><th>Стена</th><th>Елемент</th><th class="n">От ляво</th><th class="n">Ширина</th><th class="n">Височина</th><th class="n">От пода</th><th class="n">Дълбочина</th><th>Бележка</th></tr></thead><tbody>${els}</tbody></table>`:''}
   ${r.dims.length?`<table><tbody>${r.dims.map(d=>`<tr><td>${esc(d.lb||'размер')}</td><td class="n">${fmt(d.v)}</td></tr>`).join('')}</tbody></table>`:''}${r.notes?`<p>${esc(r.notes)}</p>`:''}
-  ${elevs?`<p class="cap">Развивки</p><div class="imgs">${elevs}</div>`:''}${psk.length?`<p class="cap" style="margin-top:12px">Снимки с размери</p><div class="imgs">${psk.join('')}</div>`:''}${phs?`<p class="cap" style="margin-top:12px">Снимки</p><div class="imgs">${phs}</div>`:''}</section>`}
+${psk.length?`<p class="cap" style="margin-top:12px">Снимки с размери</p><div class="imgs">${psk.join('')}</div>`:''}${phs?`<p class="cap" style="margin-top:12px">Снимки</p><div class="imgs">${phs}</div>`:''}</section>${wallPages}`}
  m.innerHTML=`<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn" id="rback">‹ Назад</button><button class="btn primary" id="rpr">Печат / PDF</button>${p.rooms.filter(r=>r.walls.length).map(r=>`<button class="btn" data-dxf="${r.id}">DXF · ${esc(r.name)}</button>`).join('')}<button class="btn" id="rexp">Архив на обекта</button></div>
  <section class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h1 class="h1" style="margin:0">${esc(p.client||'Обект')}</h1><b style="font-family:var(--f-display);font-size:18px">М Плюс Мебели</b></div><p>${esc(p.address)}${p.phone?' · '+esc(p.phone):''}<br>Замерено: ${esc(p.date)}${p.designer?' · дизайнер: '+esc(p.designer):''}</p>${p.notes?`<p>${esc(p.notes)}</p>`:''}<p class="muted" style="font-size:13px">Всички размери са в мм. „От ляво“ – от левия ъгъл, гледано отвътре на стаята.</p></section>${h}`;
  $('#rback').onclick=()=>history.back();$('#rpr').onclick=()=>{try{window.print()}catch(e){toast('Печатът не е разрешен тук')}};$('#rexp').onclick=()=>exportData([p]);
