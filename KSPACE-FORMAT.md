@@ -1,6 +1,7 @@
 # Файл .kspace – стаи от KRAFTSPACE към KRAFTPLAN
 
 KRAFTSPACE (dalgiq84.github.io/kraftspace/) прави файл `.kspace` (JSON, UTF-8) от „Меню → Към KRAFTPLAN…“.
+При „Сподели…“ на Android файлът идва като **`.kspace.txt`** (Android споделя само познати типове) – съдържанието е същото. Вносът в KRAFTPLAN трябва да приема `.kspace`, `.txt` и `.json` и да разпознава файла по `"format": "kraftspace-rooms"`.
 Форматът е направен така, че да съвпада с `P.room` в KRAFTPLAN – вносът е почти директно копиране.
 
 ```json
