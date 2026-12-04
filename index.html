@@ -634,8 +634,8 @@ async function show3D(){const r=room();const host=$('#v3');stop3D();host.innerHT
  const K=.001,H=H_(r)*K,T=.1,sc=G.sc;const dark=getComputedStyle(document.documentElement).colorScheme==='dark';
  const scene=new THREE.Scene();scene.background=new THREE.Color(dark?0x192024:0xeef0ea);const cam=new THREE.PerspectiveCamera(45,1,.05,300);
  const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));host.append(ren.domElement);
- scene.add(new THREE.HemisphereLight(0xffffff,0x9aa0a6,.85));scene.add(new THREE.AmbientLight(0xffffff,.25));const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(4,8,5);scene.add(dl);
- const wallMat=new THREE.MeshLambertMaterial({color:0xf3f1ea});const mat=(c,o=1)=>new THREE.MeshLambertMaterial({color:c,transparent:o<1,opacity:o});
+ scene.add(new THREE.HemisphereLight(0xffffff,0x8a9099,.62));scene.add(new THREE.AmbientLight(0xffffff,.12));const dl=new THREE.DirectionalLight(0xffffff,.5);dl.position.set(4,8,5);scene.add(dl);
+ const wallMat=new THREE.MeshLambertMaterial({color:0xece8df});const mat=(c,o=1)=>new THREE.MeshLambertMaterial({color:c,transparent:o<1,opacity:o});
  const box=(w,h,d,c,o)=>new THREE.Mesh(new THREE.BoxGeometry(Math.max(w,.005),Math.max(h,.005),Math.max(d,.005)),mat(c,o));
  function lab(text,col='#1a2227'){const c=document.createElement('canvas');const x=c.getContext('2d');const fs=42;x.font=`600 ${fs}px IBM Plex Sans, sans-serif`;c.width=Math.ceil(x.measureText(text).width+26);c.height=fs+18;x.font=`600 ${fs}px IBM Plex Sans, sans-serif`;x.fillStyle='rgba(255,255,255,.94)';x.fillRect(0,0,c.width,c.height);x.fillStyle=col;x.textBaseline='middle';x.fillText(text,13,c.height/2+2);
   const t=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));sp.scale.set(c.width*.0024,c.height*.0024,1);sp.renderOrder=10;return sp}
@@ -657,8 +657,8 @@ async function show3D(){const r=room();const host=$('#v3');stop3D();host.innerHT
     case'door':m=box(o.w-.02,o.h-.01,.04,0x9a6a3a,.9);m.position.set(cx,o.h/2,-T/2);break;
     case'window':{m=box(o.w,o.h,.01,0x9fd3f5,.35);m.position.set(cx,o.y+o.h/2,-T/2);const sl=box(o.w+.06,.02,.14,0xffffff);sl.position.set(cx,o.y,-.03);grp.add(sl);break}
     case'niche':m=box(o.w,o.h,.01,0xd8d2c8);m.position.set(cx,o.y+o.h/2,-(o.d||T));break;
-    case'column':{const dd=o.d||.1;m=box(o.w,o.h,dd,0xe6e2da);m.position.set(cx,o.h/2,dd/2);break}
-    case'radiator':{const dd=o.d||.1;m=box(o.w,o.h,dd,0xf7f7f7);m.position.set(cx,o.y+o.h/2,.04+dd/2);break}
+    case'column':{const dd=o.d||.1;m=box(o.w,o.h,dd,0xd6cfc3);m.position.set(cx,o.h/2,dd/2);break}
+    case'radiator':{const dd=o.d||.1;m=box(o.w,o.h,dd*.4,0xaeb8c2);m.position.set(cx,o.y+o.h/2,.04+dd*.2);const n=Math.max(3,Math.round(o.w/.05));for(let i=0;i<n;i++){const f=box(o.w/n*.55,o.h*.96,dd,0xc9d1d8);f.position.set(o.u+(i+.5)*o.w/n,o.y+o.h/2,.04+dd/2);grp.add(f)}const p1=box(.03,.08,.04,0xffffff);p1.position.set(o.u+.03,o.y-.04,.06);grp.add(p1);break}
     case'socket':case'switch':{m=box(.08,.08,.012,0xffffff);m.position.set(o.u,o.y,.006);const dt=box(.03,.03,.014,o.e.type==='socket'?0xe8590c:0xb4472c);dt.position.set(o.u,o.y,.008);grp.add(dt);break}
     case'water':case'drain':{const rr=o.e.type==='water'?.02:.05;m=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,.08,20),mat(o.e.type==='water'?0x1d6fd1:0x666c75));m.rotation.x=Math.PI/2;m.position.set(o.u,o.y,.04);break}
     case'vent':m=box(o.w,o.h,.012,0x9aa5b1);m.position.set(cx,o.y+o.h/2,.006);break;
