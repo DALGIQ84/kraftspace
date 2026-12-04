@@ -61,7 +61,7 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 #tgt{flex:none;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v22</b></small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v23</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt" title="Свържи ролетката" aria-label="Ролетка"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3" fill="currentColor"/><rect x="11.5" y="6" width="9" height="6" rx="1" style="fill:var(--btd,#fff)" opacity=".92"/><circle cx="16" cy="17" r="2.2" style="fill:var(--btd,#fff)" opacity=".92"/><rect x="12" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><rect x="17" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><path d="M16 3V0" stroke="#e8590c" stroke-width="2"/><circle cx="16" cy="1" r="1.3" fill="#e8590c"/></svg></button>
  <div class="meter" id="meter">—<small>мм</small></div>
@@ -624,8 +624,8 @@ function rtabs(){const p=S.project;$('#rtabs').innerHTML=p.rooms.map(r=>`<button
 $('#rtabs').onclick=async e=>{const b=e.target.closest('[data-r]');if(b){if(b.dataset.r===S.rid)return;S.rid=b.dataset.r;S.wid=null;setMode('plan');return}
  if(e.target.closest('#addr')){addRoom();return}};
 $('#menub').onclick=e=>{e.stopPropagation();if($('.menu')){$('.menu').remove();return}const b=$('#menub').getBoundingClientRect();const m=document.createElement('div');m.className='menu';m.style.top=(b.bottom+6)+'px';m.style.right=(innerWidth-b.right)+'px';
- m.innerHTML='<button data-mn="obj">Обект – клиент, адрес, дизайнер</button><button data-mn="rep">Отчет / PDF / DXF</button><button data-mn="pdf">Сподели PDF…</button><button data-mn="exp">Архив на обекта</button><button data-mn="list">Всички обекти</button>';document.body.append(m);
- m.onclick=ev=>{const x=ev.target.closest('[data-mn]');if(!x)return;m.remove();const k=x.dataset.mn;if(k==='obj')projectDlg();if(k==='rep')openReport();if(k==='exp')exportData([S.project]);if(k==='pdf')pdfAction('share');if(k==='list')showList()}};
+ m.innerHTML='<button data-mn="obj">Обект – клиент, адрес, дизайнер</button><button data-mn="rep">Отчет / PDF / DXF</button><button data-mn="pdf">Сподели PDF…</button><button data-mn="kp">Към KRAFTPLAN…</button><button data-mn="exp">Архив на обекта</button><button data-mn="list">Всички обекти</button>';document.body.append(m);
+ m.onclick=ev=>{const x=ev.target.closest('[data-mn]');if(!x)return;m.remove();const k=x.dataset.mn;if(k==='obj')projectDlg();if(k==='rep')openReport();if(k==='exp')exportData([S.project]);if(k==='pdf')pdfAction('share');if(k==='kp')exportKspace();if(k==='list')showList()}};
 document.addEventListener('click',e=>{const m=$('.menu');if(m&&!e.target.closest('.menu')&&!e.target.closest('#menub'))m.remove()});
 async function addRoom(){const names=['Кухня','Хол','Спалня','Детска','Баня','Коридор','Гардеробна','Офис'];
  modal(`<h3 style="margin-top:0">Ново помещение</h3><input class="t" id="rn" value="${S.project.rooms.length?'':'Кухня'}" placeholder="Име"><div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">${names.map(n=>`<button class="btn sm" data-n="${n}">${n}</button>`).join('')}</div><div style="text-align:right"><button class="btn primary" id="rok">Добави</button></div>`,b=>{
@@ -810,9 +810,9 @@ async function openReport(){S.screen='report';document.body.classList.remove('ap
   ${els?`<table><thead><tr><th>Стена</th><th>Елемент</th><th class="n">От ляво</th><th class="n">Ширина</th><th class="n">Височина</th><th class="n">От пода</th><th class="n">Дълбочина</th><th>Бележка</th></tr></thead><tbody>${els}</tbody></table>`:''}
   ${r.dims.length?`<table><tbody>${r.dims.map(d=>`<tr><td>${esc(d.lb||'размер')}</td><td class="n">${fmt(d.v)}</td></tr>`).join('')}</tbody></table>`:''}${r.notes?`<p>${esc(r.notes)}</p>`:''}
 ${psk.length?`<p class="cap" style="margin-top:12px">Снимки с размери</p><div class="imgs">${psk.join('')}</div>`:''}${phs?`<p class="cap" style="margin-top:12px">Снимки</p><div class="imgs">${phs}</div>`:''}</section>${wallPages}`}
- m.innerHTML=`<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn" id="rback">‹ Назад</button><button class="btn primary" id="rpdf">Експорт PDF</button><button class="btn primary" id="rshare">Сподели PDF…</button>${p.rooms.filter(r=>r.walls.length).map(r=>`<button class="btn" data-dxf="${r.id}">DXF · ${esc(r.name)}</button>`).join('')}<button class="btn" id="rexp">Архив на обекта</button></div>
+ m.innerHTML=`<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn" id="rback">‹ Назад</button><button class="btn primary" id="rpdf">Експорт PDF</button><button class="btn primary" id="rshare">Сподели PDF…</button><button class="btn" id="rkp">Към KRAFTPLAN…</button>${p.rooms.filter(r=>r.walls.length).map(r=>`<button class="btn" data-dxf="${r.id}">DXF · ${esc(r.name)}</button>`).join('')}<button class="btn" id="rexp">Архив на обекта</button></div>
  <section class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h1 class="h1" style="margin:0">${esc(p.client||'Обект')}</h1><b style="font-family:var(--f-display);font-size:18px">М Плюс Мебели</b></div><p>${esc(p.address)}${p.phone?' · '+esc(p.phone):''}<br>Замерено: ${esc(p.date)}${p.designer?' · дизайнер: '+esc(p.designer):''}</p>${p.notes?`<p>${esc(p.notes)}</p>`:''}<p class="muted" style="font-size:13px">Всички размери са в мм. „От ляво“ – от левия ъгъл, гледано отвътре на стаята.</p></section>${h}`;
- $('#rback').onclick=()=>history.back();$('#rpdf').onclick=()=>pdfAction('save');$('#rshare').onclick=()=>pdfAction('share');$('#rexp').onclick=()=>exportData([p]);
+ $('#rback').onclick=()=>history.back();$('#rpdf').onclick=()=>pdfAction('save');$('#rkp').onclick=exportKspace;$('#rshare').onclick=()=>pdfAction('share');$('#rexp').onclick=()=>exportData([p]);
  $$('[data-dxf]',m).forEach(b=>b.onclick=()=>{const r=p.rooms.find(x=>x.id===b.dataset.dxf);saveFile(`${clean(p.client||'obekt')} - ${clean(r.name)}.dxf`,dxf(r),'application/dxf')})}
 const clean=s=>String(s).replace(/[^\p{L}\d _.-]/gu,'').trim()||'obekt';
 function dxf(r){const G=geo(r),sc=G.sc;const o=[];const add=(...a)=>o.push(...a);const P=p=>[p[0]*sc,-p[1]*sc];
@@ -884,6 +884,37 @@ async function pdfAction(mode){if(pdfBusy)return;pdfBusy=true;const p=S.project;
    else{toast('Споделянето не се поддържа тук – свалям файла');await saveFile(name,blob,'application/pdf')}}
   else{await saveFile(name,blob,'application/pdf');toast('PDF е свален: '+name)}}
  catch(e){toast('Грешка при PDF: '+e.message)}finally{pdfBusy=false}}
+
+
+/* =================== КЪМ KRAFTPLAN (.kspace) =================== */
+const KP_MAP={window:'window',door:'door',doorwin:'balcony',column:'column',radiator:'radiator',water:'water',socket:'power',switch:'power',vent:'duct'};
+function kspaceData(p){return{format:'kraftspace-rooms',v:1,app:'KRAFTSPACE',created:new Date().toISOString(),
+ project:{client:p.client||'',phone:p.phone||'',address:p.address||'',designer:p.designer||'',date:p.date||'',notes:p.notes||''},
+ rooms:p.rooms.filter(r=>r.walls.length).map(r=>{const G=geo(r),sc=G.sc;
+  // стените по часовниковата стрелка, както ги пази KRAFTPLAN (отвътре стената е вдясно; „от ляво“ = от началото на стената)
+  const W=G.cw?G.ws:[...G.ws].reverse();const P0=gw=>G.cw?gw.p0:gw.p1,P1=gw=>G.cw?gw.p1:gw.p0;const rr=p=>[R(p[0]*sc),R(p[1]*sc)];
+  const pts=W.map(gw=>rr(P0(gw)));const open=!r.closed;if(open)pts.push(rr(P1(W[W.length-1])));
+  const o0=pts[0];const pts2=pts.map(q=>[q[0]-o0[0],q[1]-o0[1]]);
+  const items=[],notes=W.map(gw=>gw.w.notes||'');
+  W.forEach((gw,j)=>{for(const e of r.els.filter(x=>x.wall===gw.w.id)){const t=TYPES[e.type]||TYPES.other;const pos=elPos(e,gw,G);const kt=KP_MAP[e.type];const note=e.note||'';
+    if(!kt){notes[j]=[notes[j],`${t.n}: от ляво ${fmt(e.x)}${t.f.includes('w')?', ш '+fmt(e.w):''}${t.f.includes('h')?', в '+fmt(e.h):''}${t.f.includes('y')?', от пода '+fmt(e.y):''}${t.f.includes('d')?', дълб. '+fmt(e.d):''}${note?' ('+note+')':''}`].filter(Boolean).join('; ');continue}
+    const it={type:kt,wall:j,note,measured:num(e.x)!=null,src:e.type};
+    if(t.pt){const wpt=kt==='duct'?ev(e,'w'):80;it.w=R(wpt);it.h=R(wpt);it.off=R(pos.uR-wpt/2);it.z=R(ev(e,'y'))}
+    else{it.off=R(pos.uR);it.w=R(pos.wR);
+     if(kt==='door'){it.h=R(ev(e,'h'));it.z=0;it.hinge='L'}
+     else if(kt==='balcony'){it.h=R(ev(e,'h'));it.z=R(ev(e,'y'));it.dw=R(ev(e,'dw'));it.ds=e.side==='R'?'R':'L'}
+     else if(kt==='window'){it.h=R(ev(e,'h'));it.z=R(ev(e,'y'))}
+     else if(kt==='column'){it.h=num(e.h)!=null?R(num(e.h)):0;it.z=0;it.d=R(num(e.d)??t.def.d??300)}
+     else if(kt==='radiator'){it.h=R(ev(e,'h'));it.z=R(ev(e,'y'));it.d=R(ev(e,'d'))}}
+    items.push(it)}});
+  return{name:r.name,h:R(H_(r)),open,pts:pts2,wallNotes:notes,items,notes:r.notes||'',
+   dims:r.dims.filter(d=>num(d.v)!=null).map(d=>({label:d.lb||'',v:num(d.v)})),
+   walls:W.map(gw=>({len:R(gw.L),measured:gw.meas}))}})}}
+async function exportKspace(){const p=S.project;const d=kspaceData(p);if(!d.rooms.length){toast('Няма нарисувани стаи');return}
+ const name=clean((p.client||'obekt')+' - '+(p.date||today()))+'.kspace';const blob=new Blob([JSON.stringify(d,null,1)],{type:'application/json'});
+ const f=new File([blob],name,{type:'application/json'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name,text:'KRAFTSPACE → KRAFTPLAN: '+(p.client||'')});return}catch(e){if(e.name==='AbortError')return}}
+ await saveFile(name,blob,'application/json');toast('Файлът за KRAFTPLAN е свален: '+name)}
 
 /* =================== АРХИВ =================== */
 async function saveFile(name,data,mime){try{if(window.claude&&window.claude.use){const dl=await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))]);if(dl){await dl.save({filename:name,data});return}}}catch(e){}
