@@ -60,7 +60,7 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 #tgt{flex:none;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели</small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v10</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt"><i></i><span>Свържи ролетката</span></button>
  <div class="meter" id="meter">—<small>мм</small></div>
@@ -800,7 +800,7 @@ $('#setb').onclick=()=>{const fr=(()=>{try{return self!==top}catch(e){return tru
   const w=r.walls;r.els.push({id:uid(),type:'window',wall:w[0].id,pf:.3,x:1150,w:1400,h:1450,y:900,d:'',note:''},{id:uid(),type:'water',wall:w[0].id,pf:.55,x:1850,y:450,w:'',h:'',d:'',note:'студена/топла'},{id:uid(),type:'socket',wall:w[1].id,pf:.4,x:'',y:1100,w:'',h:'',d:'',note:'двоен'},{id:uid(),type:'door',wall:w[4].id,pf:.55,x:'',w:900,h:2050,y:'',d:'',note:''},{id:uid(),type:'radiator',wall:w[5].id,pf:.3,x:'',w:'',h:'',y:'',d:'',note:''});
   await dbPut('projects',{id:uid(),client:'Пример – може да се изтрие',phone:'',address:'ул. Примерна 1',designer:'',date:today(),notes:'Пример: първата стена е мерена, другите са по рисунката.',rooms:[r],created:Date.now(),updated:Date.now()})}}catch(e){}
  showList();btAuto();
- try{if('serviceWorker' in navigator&&location.protocol==='https:'&&self===top)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}catch(e){}})();
+ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&self===top)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}catch(e){}})();
 }
 </script>
 </body>
