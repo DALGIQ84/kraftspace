@@ -58,10 +58,10 @@ button{cursor:pointer}
 #strip{scrollbar-width:auto;scrollbar-color:var(--muted) transparent;padding-bottom:4px}#strip::-webkit-scrollbar{height:10px}#strip::-webkit-scrollbar-thumb{background:var(--muted);border-radius:6px}#strip::-webkit-scrollbar-track{background:var(--field);border-radius:6px}
 body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body.app input,body.app textarea{-webkit-user-select:text;user-select:text}
 .ghost{position:fixed;z-index:70;transform:translate(-50%,-140%);background:var(--accent);color:#1d1d1f;font:600 20px var(--f-mono);padding:6px 14px;border-radius:8px;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-#tgt{flex:none;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
+#tgt{flex:0 1 auto;max-width:46%;overflow:hidden;text-overflow:ellipsis;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v30</b></small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v31</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt" title="Свържи ролетката" aria-label="Ролетка"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3" fill="currentColor"/><rect x="11.5" y="6" width="9" height="6" rx="1" style="fill:var(--btd,#fff)" opacity=".92"/><circle cx="16" cy="17" r="2.2" style="fill:var(--btd,#fff)" opacity=".92"/><rect x="12" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><rect x="17" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><path d="M16 3V0" stroke="#e8590c" stroke-width="2"/><circle cx="16" cy="1" r="1.3" fill="#e8590c"/></svg></button>
  <div class="meter" id="meter">—<small>мм</small></div>
@@ -204,7 +204,7 @@ const TYPES={
  doorwin:{n:'Врата-прозорец (тераса)',s:'ВП',c:'#2a7a9e',f:['x','w','h','dw','y'],floor:1,cut:1,def:{w:2000,h:2200,dw:800,y:900},lbl:{w:'Обща ширина',h:'Височина',dw:'Ширина на вратата',y:'Прозорецът от пода'}},
  window:{n:'Прозорец',s:'П',c:'#2f8fd0',f:['x','w','h','y'],cut:1,def:{w:1200,h:1400,y:900}},
  niche:{n:'Ниша',s:'Н',c:'#8c8475',f:['x','w','h','y','d'],cut:1,def:{w:600,h:600,y:1000,d:200}},
- column:{n:'Колона / чупка',s:'Кл',c:'#6d7a82',f:['x','w','d','h'],floor:1,def:{w:400,d:300},lbl:{d:'Издадена с',h:'Височина (празно = до тавана)'}},
+ column:{n:'Колона / трегер',s:'Кл',c:'#6d7a82',f:['x','w','d','y','h'],def:{w:400,d:300,y:0},lbl:{d:'Издадена с',y:'От пода (0 = колона, иначе трегер)',h:'Височина (празно = до тавана)'}},
  radiator:{n:'Радиатор',s:'Р',c:'#98a4ad',f:['x','w','h','y','d'],def:{w:1000,h:600,y:150,d:100}},
  socket:{n:'Контакт',s:'К',c:'#e8590c',f:['x','y'],pt:1,def:{y:300}},
  switch:{n:'Ключ',s:'Кч',c:'#b4472c',f:['x','y'],pt:1,def:{y:1100}},
@@ -512,12 +512,12 @@ function drawElPlan(c,e,gw,G,o){const{k,P}=o;const t=TYPES[e.type]||TYPES.other;
  const mid=In([(A[0]+B[0])/2,(A[1]+B[1])/2],(e.type==='door'||e.type==='doorwin'?wd*.45:Math.max(dd,8*k)+20*k));let ang=Math.atan2(dy,dx);if(ang>Math.PI/2+.01||ang<-Math.PI/2-.01)ang+=Math.PI;
  if(e.type==='column'){let ang=Math.atan2(dy,dx);if(ang>Math.PI/2+.01||ang<-Math.PI/2-.01)ang+=Math.PI;const mc=num(e.w)==null?P.mut:P.fg,dc=num(e.d)==null?P.mut:P.fg;
   const fm=In([(A[0]+B[0])/2,(A[1]+B[1])/2],dd+13*k);label(c,fmt(ev(e,'w')),fm[0],fm[1],o,{rot:ang,size:12,col:mc,font:'IBM Plex Mono, monospace',bold:600});
-  const atL=a0<=gw.Ld*.02,side=atL?B:A,sgn=atL?1:-1;const sm=[In(side,dd/2)[0]+dx*sgn*13*k,In(side,dd/2)[1]+dy*sgn*13*k];let a2=ang+Math.PI/2;if(a2>Math.PI/2+.01)a2-=Math.PI;label(c,fmt(num(e.d)??t.def.d)+(num(e.h)!=null?' h'+fmt(e.h):''),sm[0],sm[1],o,{rot:a2,size:12,col:dc,font:'IBM Plex Mono, monospace',bold:600});return}
- const tx=e.type==='doorwin'?`${fmt(ev(e,'w'))}×${fmt(ev(e,'h'))} · вр.${fmt(ev(e,'dw'))}`:e.type==='column'?`${fmt(ev(e,'w'))} × изд.${fmt(num(e.d)??t.def.d)}${num(e.h)!=null?' h'+fmt(e.h):''}`:fmt(ev(e,'w'))+(t.f.includes('h')?'×'+(ev(e,'h')==null?'↥':fmt(ev(e,'h'))):'')+(t.f.includes('y')?' h'+fmt(ev(e,'y')):'');label(c,tx,mid[0],mid[1],o,{rot:ang,size:11,col:num(e.w)==null?P.mut:col===P.acc?P.fg:col,font:'IBM Plex Mono, monospace',bold:500})}
+  const atL=a0<=gw.Ld*.02,side=atL?B:A,sgn=atL?1:-1;const sm=[In(side,dd/2)[0]+dx*sgn*13*k,In(side,dd/2)[1]+dy*sgn*13*k];let a2=ang+Math.PI/2;if(a2>Math.PI/2+.01)a2-=Math.PI;label(c,fmt(num(e.d)??t.def.d)+(num(e.y)>0?' от пода '+fmt(e.y):'')+(num(e.h)!=null?' h'+fmt(e.h):''),sm[0],sm[1],o,{rot:a2,size:12,col:dc,font:'IBM Plex Mono, monospace',bold:600});return}
+ const tx=e.type==='doorwin'?`${fmt(ev(e,'w'))}×${fmt(ev(e,'h'))} · вр.${fmt(ev(e,'dw'))}`:e.type==='column'?`${fmt(ev(e,'w'))} × изд.${fmt(num(e.d)??t.def.d)}`:fmt(ev(e,'w'))+(t.f.includes('h')?'×'+(ev(e,'h')==null?'↥':fmt(ev(e,'h'))):'')+(t.f.includes('y')?' h'+fmt(ev(e,'y')):'');label(c,tx,mid[0],mid[1],o,{rot:ang,size:11,col:num(e.w)==null?P.mut:col===P.acc?P.fg:col,font:'IBM Plex Mono, monospace',bold:500})}
 function elAnchor(e,gw,G,k){const{a0,wd}=elPos(e,gw,G);const t=TYPES[e.type]||TYPES.other;const m=a0+wd/2;const off=t.pt?17*k:(e.type==='door'||e.type==='doorwin')?wd*.3:14*k;return[gw.p0[0]+gw.d[0]*m+gw.inn[0]*off,gw.p0[1]+gw.d[1]*m+gw.inn[1]*off]}
 
 /* ---------- развивка ---------- */
-function elevEls(r,gw,G){const H=H_(r);return r.els.filter(e=>e.wall===gw.w.id).map(e=>{const t=TYPES[e.type]||TYPES.other;const p=elPos(e,gw,G);const h=e.type==='column'?(num(e.h)??H):ev(e,'h');const y=t.floor?0:ev(e,'y');return{e,t,u:p.uR,w:p.wR,h:t.pt?0:h,y}})}
+function elevEls(r,gw,G){const H=H_(r);return r.els.filter(e=>e.wall===gw.w.id).map(e=>{const t=TYPES[e.type]||TYPES.other;const p=elPos(e,gw,G);const y=t.floor?0:ev(e,'y');const h=e.type==='column'?(num(e.h)??Math.max(0,H-y)):ev(e,'h');return{e,t,u:p.uR,w:p.wR,h:t.pt?0:h,y}})}
 function drawElev(c,r,wid,o){const{k,P}=o;const G=geo(r);const gw=G.ws.find(x=>x.w.id===wid);if(!gw)return;const L=gw.L,H=H_(r);
  const vb=o.view?viewBox(o):null;if(vb)grid(c,o,100,10,vb);
  c.fillStyle=P.floor;c.fillRect(0,-H,L,H);c.strokeStyle=P.wall;c.lineWidth=3*k;c.strokeRect(0,-H,L,H);c.lineWidth=5*k;c.beginPath();c.moveTo(-150,0);c.lineTo(L+150,0);c.stroke();
@@ -540,10 +540,10 @@ function drawElev(c,r,wid,o){const{k,P}=o;const G=geo(r);const gw=G.ws.find(x=>x
  // колони в ъглите на съседните стени – виждат се отстрани
  const side=[];if(hasL){const gL=G.ws[iL];for(const q of elevEls(r,gL,G))if(q.e.type==='column'&&q.u+q.w>=gL.L-40)side.push({q,u:0,n:iL+1})}
  if(hasR){const gR=G.ws[iR];for(const q of elevEls(r,gR,G))if(q.e.type==='column'&&q.u<=40)side.push({q,u:null,n:iR+1})}
- for(const sd of side){const d=num(sd.q.e.d)??TYPES.column.def.d;const u0=sd.u==null?L-d:0;const hh=sd.q.h||H;const sel=o.sel?.id===sd.q.e.id;
-  c.fillStyle=TYPES.column.c;c.globalAlpha=.18;c.fillRect(u0,-hh,d,hh);c.globalAlpha=1;c.save();c.beginPath();c.rect(u0,-hh,d,hh);c.clip();c.strokeStyle=TYPES.column.c;c.lineWidth=1*k;c.beginPath();for(let t=-hh;t<d+hh;t+=60){c.moveTo(u0+t,0);c.lineTo(u0+t+hh,-hh)}c.stroke();c.restore();
-  c.strokeStyle=sel?P.acc:TYPES.column.c;c.lineWidth=2*k;c.strokeRect(u0,-hh,d,hh);
-  label(c,`колона (стена ${sd.n}) изд. ${R(d)}`,u0+d/2,-hh/2,o,{size:11.5,rot:-Math.PI/2,col:P.fg})}
+ for(const sd of side){const d=num(sd.q.e.d)??TYPES.column.def.d;const u0=sd.u==null?L-d:0;const hh=sd.q.h||H,y0=sd.q.y||0;const sel=o.sel?.id===sd.q.e.id;
+  c.fillStyle=TYPES.column.c;c.globalAlpha=.18;c.fillRect(u0,-y0-hh,d,hh);c.globalAlpha=1;c.save();c.beginPath();c.rect(u0,-y0-hh,d,hh);c.clip();c.strokeStyle=TYPES.column.c;c.lineWidth=1*k;c.beginPath();for(let t=-hh;t<d+hh;t+=60){c.moveTo(u0+t,-y0);c.lineTo(u0+t+hh,-y0-hh)}c.stroke();c.restore();
+  c.strokeStyle=sel?P.acc:TYPES.column.c;c.lineWidth=2*k;c.strokeRect(u0,-y0-hh,d,hh);
+  label(c,`${y0>0?'трегер':'колона'} (стена ${sd.n}) изд. ${R(d)}`,u0+d/2,-y0-hh/2,o,{size:11.5,rot:-Math.PI/2,col:P.fg})}
  for(const p of gw.w.ep)drawPen(c,p,o);for(const d of gw.w.ed)drawDim(c,d,o);for(const t of gw.w.et)drawText(c,t,o);drawLive(c,o)}
 
 /* ---------- снимка с размери ---------- */
@@ -767,7 +767,7 @@ async function show3D(){const r=room();const host=$('#v3');stop3D();host.innerHT
      if(p.ww>0){const wu=o.u+p.wL*K,ww=p.ww*K,yy=p.y*K;const g=box(ww,hh-yy,.01,0x9fd3f5,.35);g.position.set(wu+ww/2,yy+(hh-yy)/2,-T/2);grp.add(g);const sl=box(ww+.04,.02,.14,0xffffff);sl.position.set(wu+ww/2,yy,-.03);grp.add(sl)}break}
     case'window':{m=box(o.w,o.h,.01,0x9fd3f5,.35);m.position.set(cx,o.y+o.h/2,-T/2);const sl=box(o.w+.06,.02,.14,0xffffff);sl.position.set(cx,o.y,-.03);grp.add(sl);break}
     case'niche':m=box(o.w,o.h,.01,0xd8d2c8);m.position.set(cx,o.y+o.h/2,-(o.d||T));break;
-    case'column':{const dd=o.d||.1;m=box(o.w,o.h,dd,0xd6cfc3);m.position.set(cx,o.h/2,dd/2);break}
+    case'column':{const dd=o.d||.1;m=box(o.w,o.h,dd,0xd6cfc3);m.position.set(cx,o.y+o.h/2,dd/2);break}
     case'radiator':{const dd=o.d||.1;m=box(o.w,o.h,dd*.4,0xaeb8c2);m.position.set(cx,o.y+o.h/2,.04+dd*.2);const n=Math.max(3,Math.round(o.w/.05));for(let i=0;i<n;i++){const f=box(o.w/n*.55,o.h*.96,dd,0xc9d1d8);f.position.set(o.u+(i+.5)*o.w/n,o.y+o.h/2,.04+dd/2);grp.add(f)}const p1=box(.03,.08,.04,0xffffff);p1.position.set(o.u+.03,o.y-.04,.06);grp.add(p1);break}
     case'socket':case'switch':{m=box(.08,.08,.012,0xffffff);m.position.set(o.u,o.y,.006);const dt=box(.03,.03,.014,o.e.type==='socket'?0xe8590c:0xb4472c);dt.position.set(o.u,o.y,.008);grp.add(dt);break}
     case'water':case'drain':{const rr=o.e.type==='water'?.02:.05;m=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,.08,20),mat(o.e.type==='water'?0x1d6fd1:0x666c75));m.rotation.x=Math.PI/2;m.position.set(o.u,o.y,.04);break}
@@ -929,7 +929,7 @@ function kspaceData(p){return{format:'kraftspace-rooms',v:1,app:'KRAFTSPACE',cre
      if(kt==='door'){it.h=R(ev(e,'h'));it.z=0;it.hinge='L'}
      else if(kt==='balcony'){it.h=R(ev(e,'h'));it.z=R(ev(e,'y'));it.dw=R(ev(e,'dw'));it.ds=e.side==='R'?'R':'L'}
      else if(kt==='window'){it.h=R(ev(e,'h'));it.z=R(ev(e,'y'))}
-     else if(kt==='column'){it.h=num(e.h)!=null?R(num(e.h)):0;it.z=0;it.d=R(num(e.d)??t.def.d??300)}
+     else if(kt==='column'){it.h=num(e.h)!=null?R(num(e.h)):0;it.z=R(ev(e,'y'));it.d=R(num(e.d)??t.def.d??300)}
      else if(kt==='radiator'){it.h=R(ev(e,'h'));it.z=R(ev(e,'y'));it.d=R(ev(e,'d'))}}
     items.push(it)}});
   return{name:r.name,h:R(H_(r)),open,pts:pts2,wallNotes:notes,items,notes:r.notes||'',
