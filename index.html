@@ -61,7 +61,7 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 #tgt{flex:0 1 auto;max-width:46%;overflow:hidden;text-overflow:ellipsis;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v34</b></small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v35</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt" title="Свържи ролетката" aria-label="Ролетка"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3" fill="currentColor"/><rect x="11.5" y="6" width="9" height="6" rx="1" style="fill:var(--btd,#fff)" opacity=".92"/><circle cx="16" cy="17" r="2.2" style="fill:var(--btd,#fff)" opacity=".92"/><rect x="12" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><rect x="17" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><path d="M16 3V0" stroke="#e8590c" stroke-width="2"/><circle cx="16" cy="1" r="1.3" fill="#e8590c"/></svg></button>
  <div class="meter" id="meter">—<small>мм</small></div>
@@ -863,10 +863,12 @@ async function show3D(){const r=room();const host=$('#v3');stop3D();host.innerHT
 async function showList(){S.screen='list';document.body.classList.remove('app');compactBars(false);stop3D();$('#ed').hidden=true;$('#rep').hidden=true;const m=$('#list');m.hidden=false;crumb();
  const all=(await dbAll('projects')).sort((a,b)=>(b.updated||0)-(a.updated||0));const q=S.q.toLowerCase();const L=all.filter(p=>!q||[p.client,p.address,p.designer,p.phone].join(' ').toLowerCase().includes(q));
  m.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h1 class="h1">Обекти</h1><button class="btn primary" id="np">＋ Нов обект</button></div>
+ ${(()=>{const lb=BAK.get(),mx=Math.max(0,...all.map(p=>p.updated||0));return all.length&&mx>lb&&Date.now()-lb>20*3600e3?`<div class="close" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px"><span>Последен архив: <b>${agoTxt(lb)}</b>. Има промени, които не са в архив – ако Chrome се изчисти, ще се загубят.</span><button class="btn primary" id="bak">Архив сега</button></div>`:''})()}
  <input class="t" id="q" placeholder="Търси по клиент, адрес, дизайнер…" value="${esc(S.q)}" style="margin-bottom:12px">
  <div class="cards">${L.map(p=>`<div class="card pc" role="button" tabindex="0" data-p="${p.id}"><canvas data-th="${p.id}"></canvas><div><b>${esc(p.client||'Без име')}</b><span>${esc([p.address,floorTxt(p)].filter(Boolean).join(' · '))}</span><span>${esc(p.date||'')} · ${p.rooms.length} помещ.${p.designer?` <span class="tag">${esc(p.designer)}</span>`:''}</span></div><button class="pdx" data-pdx="${p.id}" aria-label="Изтрий обекта" title="Изтрий обекта"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>`).join('')||'<p class="muted">Няма обекти.</p>'}</div>`;
  for(const c of $$('[data-th]',m)){const p=L.find(x=>x.id===c.dataset.th);const r=p.rooms.find(x=>x.walls.length);if(r)thumb(c,r)}
  $('#q').oninput=e=>{S.q=e.target.value;showList().then(()=>{const i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)})};
+ const bk=$('#bak');if(bk)bk.onclick=()=>exportData();
  $('#np').onclick=async()=>{const p={id:uid(),client:'',phone:'',address:'',designer:'',date:today(),notes:'',rooms:[],created:Date.now(),updated:Date.now()};await dbPut('projects',p);await openProject(p.id);projectDlg(true)};
  $$('[data-p]',m).forEach(b=>b.onclick=()=>openProject(b.dataset.p));
  $$('[data-pdx]',m).forEach(b=>b.onclick=async e=>{e.stopPropagation();const p=L.find(x=>x.id===b.dataset.pdx);if(!p||!await ask(`Да изтрия ли „${p.client||'обекта'}“ със всички размери и снимки?`,'Изтрий'))return;for(const ph of await photosOf(p.id))await dbDel('photos',ph.id);await dbDel('projects',p.id);toast('Обектът е изтрит');showList()})}
@@ -1021,8 +1023,11 @@ async function exportKspace(){const p=S.project;const d=kspaceData(p);if(!d.room
 /* =================== АРХИВ =================== */
 async function saveFile(name,data,mime){try{if(window.claude&&window.claude.use){const dl=await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))]);if(dl){await dl.save({filename:name,data});return}}}catch(e){}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){toast('Изтеглянето не е разрешено тук')}}
+const BAK={get(){try{return+localStorage.getItem('ks-bak')||0}catch(e){return 0}},set(){try{localStorage.setItem('ks-bak',String(Date.now()))}catch(e){}}};
+function agoTxt(t){if(!t)return'никога';const d=Math.floor((Date.now()-t)/864e5);return d<=0?'днес':d===1?'вчера':'преди '+d+' дни'}
+try{navigator.storage?.persist?.()}catch(e){}
 async function exportData(projects){const all=projects||await dbAll('projects');const ph=[];for(const p of all)ph.push(...await photosOf(p.id));
- const name=projects&&projects.length===1?`KRAFTSPACE - ${clean(projects[0].client||'обект')} - ${today()}.json`:`KRAFTSPACE - архив - ${today()}.json`;await saveFile(name,JSON.stringify({app:'razmeri',v:2,projects:all,photos:ph}),'application/json')}
+ const name=projects&&projects.length===1?`KRAFTSPACE - ${clean(projects[0].client||'обект')} - ${today()}.json`:`KRAFTSPACE - архив - ${today()}.json`;await saveFile(name,JSON.stringify({app:'razmeri',v:2,projects:all,photos:ph}),'application/json');if(!projects){BAK.set();if(S.screen==='list')showList()}}
 async function importData(f){try{const d=JSON.parse(await f.text());if(d.app!=='razmeri')throw 0;for(const p of d.projects)await dbPut('projects',p);for(const p of d.photos||[])await dbPut('photos',p);toast(`Заредени ${d.projects.length} обекта`);if(S.screen==='list')showList()}catch(e){toast('Файлът не е архив от KRAFTSPACE')}}
 
 /* =================== НАСТРОЙКИ =================== */
@@ -1033,7 +1038,7 @@ $('#setb').onclick=()=>{const fr=(()=>{try{return self!==top}catch(e){return tru
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn" id="ctst">Пробен размер 1234</button><button class="btn" id="chlp">Помощ за свързване</button><button class="btn" id="ccp">Копирай дневника</button></div>
  <textarea id="btlog" readonly style="min-height:130px;font:12px var(--f-mono)">${esc(BT.log.join('\n'))}</textarea>
  <p class="cap" style="margin-top:14px">Изглед</p><select id="cth"><option value="">Като системата</option><option value="light" ${CFG.theme==='light'?'selected':''}>Светъл</option><option value="dark" ${CFG.theme==='dark'?'selected':''}>Тъмен</option></select>
- <p class="cap" style="margin-top:14px">Данни</p><p style="margin:0 0 8px;font-size:14px">Данните са в браузъра на това устройство. След всеки обект изтегляй архив в папката на поръчката.</p>
+ <p class="cap" style="margin-top:14px">Данни</p><p style="margin:0 0 8px;font-size:14px">Данните са в браузъра на това устройство. Последен архив на всичко: <b>${agoTxt(BAK.get())}</b>. Когато има промени, програмата ти напомня веднъж на ден в списъка с обекти.</p>
  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" id="cex">Архив на всичко</button><label class="btn file">Зареди архив<input type="file" accept=".json,application/json" id="cim"></label></div>
  ${DB.db?'':'<p style="color:var(--warn)">Тук браузърът не пази данните след затваряне – изтегли архив!</p>'}
  <div style="text-align:right;margin-top:14px"><button class="btn" data-close>Затвори</button></div>`,()=>{
