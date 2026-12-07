@@ -64,3 +64,26 @@ KRAFTSPACE (dalgiq84.github.io/kraftspace/) прави файл `.kspace` (JSON,
 `items = room.items.map(it => itemDef(it.type, {wall: it.wall, off: it.off, w: it.w, h: it.h, z: it.z, d: it.d ?? 0, hinge: it.hinge ?? 'L', ...(it.type==='balcony' ? {dw: it.dw, ds: it.ds} : {})}))`.
 `wallNotes` и `notes` – като бележка към стената/стаята, ако KRAFTPLAN има къде; иначе в бележка на проекта.
 След това `normalize(); placeAll(); save();`.
+
+## Икона на файла и отваряне с двоен клик (Windows) – за сесията на KRAFTPLAN
+Когато KRAFTPLAN е инсталиран от Chrome като приложение на компютъра, Chrome може да го запише в Windows като програмата за `.kspace`. Тогава файловете показват иконата, а двоен клик отваря KRAFTPLAN и стаите се внасят направо.
+
+1. Копирай `icons/kraftspace-512.png` от хранилището kraftspace в KRAFTPLAN (например `icons/kspace-file.png`).
+2. В `manifest` на KRAFTPLAN добави:
+```json
+"file_handlers": [{
+  "action": "./",
+  "accept": { "application/x-kraftspace": [".kspace"] },
+  "icons": [{ "src": "icons/kspace-file.png", "sizes": "512x512", "type": "image/png" }],
+  "launch_type": "single-client"
+}]
+```
+3. В KRAFTPLAN, при стартиране:
+```js
+if ('launchQueue' in window) launchQueue.setConsumer(async p => {
+  for (const h of p.files || []) { const f = await h.getFile(); /* същият внос като от бутона „Внос от KRAFTSPACE“ */ }
+});
+```
+4. На компютъра: махни KRAFTPLAN като приложение и го инсталирай отново, за да види Windows новия `manifest`. При първото отваряне на `.kspace` Chrome пита „Да отвори ли с KRAFTPLAN?“ → Разреши.
+
+Само Windows / Mac / ChromeOS. На Android иконата на файла не може да се смени.
