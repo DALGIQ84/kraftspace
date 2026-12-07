@@ -10,7 +10,7 @@ KRAFTSPACE (dalgiq84.github.io/kraftspace/) прави файл `.kspace` (JSON,
   "v": 1,
   "app": "KRAFTSPACE",
   "created": "2026-12-04T21:40:00.000Z",
-  "project": { "client": "", "phone": "", "address": "", "designer": "", "date": "2026-12-04", "notes": "" },
+  "project": { "title": "Иванов – ул. Примерна 1", "client": "Иванов", "phone": "", "address": "ул. Примерна 1", "designer": "", "date": "2026-12-04", "floor": "4", "lift": true, "notes": "" },
   "rooms": [
     {
       "name": "Кухня",
@@ -35,6 +35,11 @@ KRAFTSPACE (dalgiq84.github.io/kraftspace/) прави файл `.kspace` (JSON,
   ]
 }
 ```
+
+## Имена (за вноса в KRAFTPLAN)
+- `project.title` – готово име на проекта: „Клиент – адрес“. KRAFTPLAN да го слага като име на проекта при внос (ако проектът е нов/празен), без да пита.
+- `rooms[].name` – името на стаята от KRAFTSPACE („Кухня“, „Спалня Дороти“…) – да се ползва като име на стаята в KRAFTPLAN, без преименуване.
+- `project.floor` – етаж: `""` (не е указан), `"-1"` сутерен, `"0"` партер, `"1"`…`"25"`, `"house"` къща; `project.lift` – има ли асансьор. За сведение (бележка на проекта).
 
 ## Правила (същите като в KRAFTPLAN)
 - Всички размери са в **мм**, цели числа.
