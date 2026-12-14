@@ -61,7 +61,7 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 #tgt{flex:0 1 auto;max-width:46%;overflow:hidden;text-overflow:ellipsis;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v44</b></small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v45</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt" title="Свържи ролетката" aria-label="Ролетка"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3" fill="currentColor"/><rect x="11.5" y="6" width="9" height="6" rx="1" style="fill:var(--btd,#fff)" opacity=".92"/><circle cx="16" cy="17" r="2.2" style="fill:var(--btd,#fff)" opacity=".92"/><rect x="12" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><rect x="17" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><path d="M16 3V0" stroke="#e8590c" stroke-width="2"/><circle cx="16" cy="1" r="1.3" fill="#e8590c"/></svg></button>
  <div class="meter" id="meter">—<small>мм</small></div>
@@ -732,7 +732,7 @@ function rtabs(){const p=S.project;$('#rtabs').innerHTML=p.rooms.map(r=>`<button
 $('#rtabs').onclick=async e=>{const b=e.target.closest('[data-r]');if(b){if(b.dataset.r===S.rid)return;S.rid=b.dataset.r;S.wid=null;setMode('plan');return}
  if(e.target.closest('#addr')){addRoom();return}};
 $('#menub').onclick=e=>{e.stopPropagation();if($('.menu')){$('.menu').remove();return}const b=$('#menub').getBoundingClientRect();const m=document.createElement('div');m.className='menu';m.style.top=(b.bottom+6)+'px';m.style.right=(innerWidth-b.right)+'px';
- m.innerHTML='<button data-mn="obj">Обект – клиент, адрес, дизайнер</button><button data-mn="rep">Отчет / PDF / DXF</button><button data-mn="pdf">Сподели PDF…</button><button data-mn="kp">Към KRAFTPLAN…</button><button data-mn="fs">Запази обекта във файл</button><button data-mn="fsas">Запази като… (друга папка)</button><button data-mn="exp">Архив на обекта</button><button data-mn="list">Всички обекти</button>';document.body.append(m);
+ m.innerHTML='<button data-mn="obj">Обект – клиент, адрес, дизайнер</button><button data-mn="rep">Отчет / PDF / DXF</button><button data-mn="pdf">Сподели PDF…</button><button data-mn="kp">Към KRAFTPLAN…</button><button data-mn="fs">💾 Запази обекта (.kraftspace)</button><button data-mn="fsas">Запази обекта като… (друга папка)</button><button data-mn="exp">Архив на обекта</button><button data-mn="list">Всички обекти</button>';document.body.append(m);
  m.onclick=ev=>{const x=ev.target.closest('[data-mn]');if(!x)return;m.remove();const k=x.dataset.mn;if(k==='obj')projectDlg();if(k==='rep')openReport();if(k==='exp')exportData([S.project]);if(k==='fs')saveObject();if(k==='fsas')saveObject(null,true);if(k==='pdf')pdfAction('share');if(k==='kp')exportKspace();if(k==='list')showList()}};
 document.addEventListener('click',e=>{const m=$('.menu');if(m&&!e.target.closest('.menu')&&!e.target.closest('#menub'))m.remove()});
 async function addRoom(){const names=['Кухня','Хол','Спалня','Детска','Баня','Коридор','Гардеробна','Офис'];
@@ -1061,23 +1061,23 @@ async function exportData(projects){const all=projects||await dbAll('projects');
 // ---- обектът като файл в папката на клиента: първия път избираш папката/файла, после „Запази“ пише в същия файл
 const hGet=async id=>{try{return DB.db?.objectStoreNames.contains('handles')?await rq('handles','readonly',o=>o.get(id)):null}catch(e){return null}};
 const hPut=async(id,h)=>{try{if(DB.db?.objectStoreNames.contains('handles'))await rq('handles','readwrite',o=>o.put({id,h}))}catch(e){}};
-async function objData(p){const ph=await photosOf(p.id);return JSON.stringify({app:'razmeri',v:2,kind:'object',projects:[p],photos:ph})}
-const objName=p=>`KRAFTSPACE - ${clean([p.client||'обект',p.address].filter(Boolean).join(' - '))}.json`;
-async function writeHandle(h,data){if(h.queryPermission&&await h.queryPermission({mode:'readwrite'})!=='granted'){if(!h.requestPermission||await h.requestPermission({mode:'readwrite'})!=='granted')throw new Error('perm')}const w=await h.createWritable();await w.write(new Blob([data],{type:'application/json'}));await w.close()}
+async function objData(p){const ph=await photosOf(p.id);return JSON.stringify({format:'kraftspace-object',app:'razmeri',v:2,kind:'object',projects:[p],photos:ph})}
+const OBJ_EXT='.kraftspace',OBJ_MIME='application/octet-stream';const objName=p=>`${clean([p.client||'Обект',p.address].filter(Boolean).join(' - '))}${OBJ_EXT}`;
+async function writeHandle(h,data){if(h.queryPermission&&await h.queryPermission({mode:'readwrite'})!=='granted'){if(!h.requestPermission||await h.requestPermission({mode:'readwrite'})!=='granted')throw new Error('perm')}const w=await h.createWritable();await w.write(new Blob([data],{type:OBJ_MIME}));await w.close()}
 async function saveObject(p,asNew){p=p||S.project;if(!p)return;clearTimeout(saveT);await dbPut('projects',p);const stamp=Date.now();p.fileSaved=stamp;const data=await objData(p);
- if(!canPick()){await saveFile(objName(p),data,'application/json');await dbPut('projects',p);toast('Свален в „Изтегляния“ – премести го в папката на клиента');return}
+ if(!canPick()){await saveFile(objName(p),data,OBJ_MIME);await dbPut('projects',p);toast('Свален в „Изтегляния“ – премести го в папката на клиента');return}
  let rec=asNew?null:await hGet(p.id);
  if(rec?.h){try{await writeHandle(rec.h,data);await dbPut('projects',p);toast('Записан в '+rec.h.name);objUI();return}catch(e){}}
- try{const h=await showSaveFilePicker({suggestedName:objName(p),id:'obj',startIn:rec?.h||'documents',types:[{description:'KRAFTSPACE обект',accept:{'application/json':['.json']}}]});await writeHandle(h,data);await hPut(p.id,h);await dbPut('projects',p);toast('Записан: '+h.name+' – следващия път „Запази“ пише направо там');objUI()}
- catch(e){delete p.fileSaved;if(e.name!=='AbortError'){toast('Папката не стана – свалям в „Изтегляния“');p.fileSaved=stamp;await saveFile(objName(p),data,'application/json');await dbPut('projects',p)}}}
-async function openObjectFile(){let f,h=null;
- if(canPick()&&window.showOpenFilePicker){try{[h]=await showOpenFilePicker({id:'obj',types:[{description:'KRAFTSPACE обект',accept:{'application/json':['.json']}}]});f=await h.getFile()}catch(e){if(e.name==='AbortError')return}}
- if(!f){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';f=await new Promise(r=>{i.onchange=()=>r(i.files[0]);i.click()});if(!f)return}
+ try{const h=await showSaveFilePicker({suggestedName:objName(p),id:'obj',startIn:rec?.h||'documents',types:[{description:'KRAFTSPACE обект',accept:{[OBJ_MIME]:[OBJ_EXT]}}]});await writeHandle(h,data);await hPut(p.id,h);await dbPut('projects',p);toast('Записан: '+h.name+' – следващия път „Запази“ пише направо там');objUI()}
+ catch(e){delete p.fileSaved;if(e.name!=='AbortError'){toast('Папката не стана – свалям в „Изтегляния“');p.fileSaved=stamp;await saveFile(objName(p),data,OBJ_MIME);await dbPut('projects',p)}}}
+async function openObjectFile(f0,h0){let f=f0||null,h=h0||null;
+ if(!f&&canPick()&&window.showOpenFilePicker){try{[h]=await showOpenFilePicker({id:'obj',types:[{description:'KRAFTSPACE обект',accept:{[OBJ_MIME]:[OBJ_EXT,'.json']}}]});f=await h.getFile()}catch(e){if(e.name==='AbortError')return}}
+ if(!f){const i=document.createElement('input');i.type='file';i.accept=OBJ_EXT+',.json';f=await new Promise(r=>{i.onchange=()=>r(i.files[0]);i.click()});if(!f)return}
  let d;try{d=JSON.parse(await f.text());if(d.app!=='razmeri')throw 0}catch(e){toast('Файлът не е от KRAFTSPACE');return}
  for(const p of d.projects){const cur=await rq('projects','readonly',o=>o.get(p.id)).catch(()=>null);
   if(cur&&(cur.updated||0)>(p.updated||0)+2000&&!await ask(`„${p.client||'Обектът'}“ в таблета е по-нов от файла (${new Date(cur.updated).toLocaleString('bg')} срещу ${new Date(p.updated||0).toLocaleString('bg')}). Да го заменя ли с този от файла?`,'Замени'))continue;
   for(const ph of await photosOf(p.id))await dbDel('photos',ph.id);await dbPut('projects',p);for(const ph of (d.photos||[]).filter(x=>x.pid===p.id))await dbPut('photos',ph);if(h&&d.projects.length===1)await hPut(p.id,h)}
- toast(d.projects.length===1?'Обектът е отворен от файла':`Заредени ${d.projects.length} обекта`);if(d.projects.length===1)openProject(d.projects[0].id);else showList()}
+ toast(d.projects.length===1?'Обектът е отворен от '+(f.name||'файла'):`Заредени ${d.projects.length} обекта`);if(d.projects.length===1)openProject(d.projects[0].id);else showList()}
 function objUI(){const b=$('#fsave');if(!b||!S.project)return;const p=S.project;const dirty=!p.fileSaved||(p.updated||0)>p.fileSaved+1500;b.classList.toggle('dirty',dirty);b.title=dirty?'Има промени, които не са записани във файла на клиента':'Записан във файла'}
 async function importData(f){try{const d=JSON.parse(await f.text());if(d.app!=='razmeri')throw 0;for(const p of d.projects)await dbPut('projects',p);for(const p of d.photos||[])await dbPut('photos',p);toast(`Заредени ${d.projects.length} обекта`);if(S.screen==='list')showList()}catch(e){toast('Файлът не е архив от KRAFTSPACE')}}
 
@@ -1099,7 +1099,7 @@ $('#setb').onclick=()=>{const fr=(()=>{try{return self!==top}catch(e){return tru
   $('#cth').onchange=e=>{CFG.theme=e.target.value;saveCfg();applyTheme();drawSoon()};$('#cex').onclick=()=>exportData();$('#cim').onchange=async e=>{if(e.target.files[0])await importData(e.target.files[0]);e.target.value=''}})};
 
 /* =================== СТАРТ =================== */
-(async()=>{await idbOpen();strip();btUI();$('#fsave').onclick=()=>saveObject();
+(async()=>{await idbOpen();strip();btUI();try{if('launchQueue'in window)launchQueue.setConsumer(async lp=>{for(const fh of lp.files||[]){const f=await fh.getFile();await openObjectFile(f,fh)}})}catch(e){}$('#fsave').onclick=()=>saveObject();
  try{if(!(await dbAll('projects')).length&&!localStorage.getItem('razmeri-sample')){localStorage.setItem('razmeri-sample','1');
   const r=newRoom('Кухня');r.height=2650;r.start=[0,0];r.closed=true;
   const mk=(ang,dl,len)=>({...newWall({ang,len:dl}),len});r.walls=[mk(0,3600,3620),mk(90,2200,''),mk(180,1200,''),mk(90,700,''),mk(180,2400,''),mk(-90,2900,'')];
