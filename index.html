@@ -61,10 +61,11 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 #tgt{flex:0 1 auto;max-width:46%;overflow:hidden;text-overflow:ellipsis;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v43</b></small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="8" fill="#f2b11f"/><path d="M10 34V12h18v10h10v12z" fill="#fff" stroke="#1d1d1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 40h28M10 37v6M38 37v6" stroke="#1d1d1f" stroke-width="2"/><circle cx="28" cy="22" r="2.6" fill="#e8590c"/></svg><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v44</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt" title="Свържи ролетката" aria-label="Ролетка"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3" fill="currentColor"/><rect x="11.5" y="6" width="9" height="6" rx="1" style="fill:var(--btd,#fff)" opacity=".92"/><circle cx="16" cy="17" r="2.2" style="fill:var(--btd,#fff)" opacity=".92"/><rect x="12" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><rect x="17" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><path d="M16 3V0" stroke="#e8590c" stroke-width="2"/><circle cx="16" cy="1" r="1.3" fill="#e8590c"/></svg></button>
  <div class="meter" id="meter">—<small>мм</small></div>
+ <button class="btn sm" id="fsave" hidden title="Запази обекта във файла на клиента" aria-label="Запази във файл"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button>
  <button class="btn sm" id="menub" hidden>Меню ▾</button>
  <button class="btn sm" id="setb" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -76,7 +77,7 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px}
 .pc{text-align:left;padding:12px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;cursor:pointer;min-height:110px}
-.pc{position:relative}.pdx{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}.pdx:hover,.pdx:active{background:#fde8e0;color:#c92a2a}.pc>div{padding-right:34px}
+.pc{position:relative}.fst{font-size:12px!important}.fst.no{color:#c2410c!important}.fst.ok{color:#2f7d32!important}#fsave.dirty{box-shadow:inset 0 -3px 0 #e8590c}.pdx{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}.pdx:hover,.pdx:active{background:#fde8e0;color:#c92a2a}.pc>div{padding-right:34px}
 .pc canvas{width:96px;height:86px;background:var(--stage);border-radius:6px}
 .pc b{font-size:17px;display:block}.pc span{font-size:13.5px;color:var(--muted);display:block}
 .tag{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 6px;font-size:12px;font-weight:600}
@@ -227,7 +228,7 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 
 /* ---------- база ---------- */
 const DB={db:null,mem:{projects:new Map(),photos:new Map()}};
-function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('razmeri',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('projects',{keyPath:'id'});d.createObjectStore('photos',{keyPath:'id'}).createIndex('pid','pid')};r.onsuccess=()=>{DB.db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('razmeri',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('projects'))d.createObjectStore('projects',{keyPath:'id'});if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos',{keyPath:'id'}).createIndex('pid','pid');if(!d.objectStoreNames.contains('handles'))d.createObjectStore('handles',{keyPath:'id'})};r.onsuccess=()=>{DB.db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
 function rq(s,m,fn){return new Promise((res,rej)=>{try{const t=DB.db.transaction(s,m);const q=fn(t.objectStore(s));t.oncomplete=()=>res(q?q.result:undefined);t.onerror=()=>rej(t.error)}catch(e){rej(e)}})}
 const dbAll=s=>DB.db?rq(s,'readonly',o=>o.getAll()):Promise.resolve([...DB.mem[s].values()]);
 const dbGet=(s,id)=>DB.db?rq(s,'readonly',o=>o.get(id)):Promise.resolve(DB.mem[s].get(id));
@@ -238,7 +239,7 @@ const photosOf=pid=>DB.db?rq('photos','readonly',o=>o.index('pid').getAll(pid)):
 /* ---------- състояние ---------- */
 const S={screen:'list',project:null,rid:null,mode:'plan',wid:null,pskid:null,sel:null,tool:'sel',reg:new Map(),active:null,last:[],q:'',undo:{},views:{}};
 const room=()=>S.project?.rooms.find(r=>r.id===S.rid);
-let saveT;function save(){const p=S.project;if(!p)return;try{resolveEls(p)}catch(e){}p.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>dbPut('projects',p).catch(()=>toast('Записът не успя')),250)}
+let saveT;function save(){const p=S.project;if(!p)return;try{resolveEls(p)}catch(e){}p.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>dbPut('projects',p).catch(()=>toast('Записът не успя')),250);objUI()}
 function buildReg(){const r=new Map(),p=S.project;if(!p)return;r.set(p.id,p);for(const rm of p.rooms){r.set(rm.id,rm);for(const w of rm.walls){r.set(w.id,w);for(const a of[...w.ed,...w.et])r.set(a.id,a)}for(const a of[...rm.els,...rm.dims,...rm.texts,...(rm.diags||[])])r.set(a.id,a);for(const k of rm.psk){r.set(k.id,k);for(const a of[...k.dims,...k.texts])r.set(a.id,a)}}S.reg=r}
 const newRoom=name=>({id:uid(),name,height:'',start:[0,0],walls:[],closed:false,els:[],dims:[],pens:[],texts:[],psk:[],notes:'',diags:[]});
 const newWall=s=>({id:uid(),len:'',ang:s.ang,dl:s.len,notes:'',ed:[],ep:[],et:[]});
@@ -723,7 +724,7 @@ function hint(){const h=$('#hint');const r=room();if(!r||S.mode==='3d'||S.mode==
  if(S.mode==='elev'&&S.tool==='sel'&&!r.els.some(e=>e.wall===S.wid))t='Развивка на стената. С „Елемент“ сложи контакт, тръба, прозорец… и мери от левия или десния ъгъл и от пода.';
  if(S.mode==='psk'&&S.tool==='sel')t='Избери „Размер“ и изтегли линия върху снимката.';
  h.innerHTML=t}
-function compactBars(on){$('#menub').hidden=!on;$('.menu')?.remove();const top=$('.top'),bt=$('#bt'),rt=$('#rtabs'),md=$('#modes'),st=$('#strip');
+function compactBars(on){$('#menub').hidden=!on;$('#fsave').hidden=!on;objUI();$('.menu')?.remove();const top=$('.top'),bt=$('#bt'),rt=$('#rtabs'),md=$('#modes'),st=$('#strip');
  if(on){top.insertBefore(rt,$('#crumb'));top.insertBefore(md,$('#crumb'));top.insertBefore(st,bt)}
  else{top.after(st);$('#ed').prepend(rt);$('.stagecol').prepend(md)}}
 $('#panb').onclick=()=>{S.pin=true;renderInsp()};
@@ -731,8 +732,8 @@ function rtabs(){const p=S.project;$('#rtabs').innerHTML=p.rooms.map(r=>`<button
 $('#rtabs').onclick=async e=>{const b=e.target.closest('[data-r]');if(b){if(b.dataset.r===S.rid)return;S.rid=b.dataset.r;S.wid=null;setMode('plan');return}
  if(e.target.closest('#addr')){addRoom();return}};
 $('#menub').onclick=e=>{e.stopPropagation();if($('.menu')){$('.menu').remove();return}const b=$('#menub').getBoundingClientRect();const m=document.createElement('div');m.className='menu';m.style.top=(b.bottom+6)+'px';m.style.right=(innerWidth-b.right)+'px';
- m.innerHTML='<button data-mn="obj">Обект – клиент, адрес, дизайнер</button><button data-mn="rep">Отчет / PDF / DXF</button><button data-mn="pdf">Сподели PDF…</button><button data-mn="kp">Към KRAFTPLAN…</button><button data-mn="exp">Архив на обекта</button><button data-mn="list">Всички обекти</button>';document.body.append(m);
- m.onclick=ev=>{const x=ev.target.closest('[data-mn]');if(!x)return;m.remove();const k=x.dataset.mn;if(k==='obj')projectDlg();if(k==='rep')openReport();if(k==='exp')exportData([S.project]);if(k==='pdf')pdfAction('share');if(k==='kp')exportKspace();if(k==='list')showList()}};
+ m.innerHTML='<button data-mn="obj">Обект – клиент, адрес, дизайнер</button><button data-mn="rep">Отчет / PDF / DXF</button><button data-mn="pdf">Сподели PDF…</button><button data-mn="kp">Към KRAFTPLAN…</button><button data-mn="fs">Запази обекта във файл</button><button data-mn="fsas">Запази като… (друга папка)</button><button data-mn="exp">Архив на обекта</button><button data-mn="list">Всички обекти</button>';document.body.append(m);
+ m.onclick=ev=>{const x=ev.target.closest('[data-mn]');if(!x)return;m.remove();const k=x.dataset.mn;if(k==='obj')projectDlg();if(k==='rep')openReport();if(k==='exp')exportData([S.project]);if(k==='fs')saveObject();if(k==='fsas')saveObject(null,true);if(k==='pdf')pdfAction('share');if(k==='kp')exportKspace();if(k==='list')showList()}};
 document.addEventListener('click',e=>{const m=$('.menu');if(m&&!e.target.closest('.menu')&&!e.target.closest('#menub'))m.remove()});
 async function addRoom(){const names=['Кухня','Хол','Спалня','Детска','Баня','Коридор','Гардеробна','Офис'];
  modal(`<h3 style="margin-top:0">Ново помещение</h3><input class="t" id="rn" value="${S.project.rooms.length?'':'Кухня'}" placeholder="Име"><div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">${names.map(n=>`<button class="btn sm" data-n="${n}">${n}</button>`).join('')}</div><div style="text-align:right"><button class="btn primary" id="rok">Добави</button></div>`,b=>{
@@ -884,13 +885,13 @@ async function show3D(){const r=room();const host=$('#v3');stop3D();host.innerHT
 /* =================== ОБЕКТИ =================== */
 async function showList(){S.screen='list';document.body.classList.remove('app');compactBars(false);stop3D();$('#ed').hidden=true;$('#rep').hidden=true;const m=$('#list');m.hidden=false;crumb();
  const all=(await dbAll('projects')).sort((a,b)=>(b.updated||0)-(a.updated||0));const q=S.q.toLowerCase();const L=all.filter(p=>!q||[p.client,p.address,p.designer,p.phone].join(' ').toLowerCase().includes(q));
- m.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h1 class="h1">Обекти</h1><button class="btn primary" id="np">＋ Нов обект</button></div>
+ m.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h1 class="h1">Обекти</h1><div style="display:flex;gap:8px"><button class="btn" id="ofile">Отвори файл…</button><button class="btn primary" id="np">＋ Нов обект</button></div></div>
  ${(()=>{const lb=BAK.get(),mx=Math.max(0,...all.map(p=>p.updated||0));return all.length&&mx>lb&&Date.now()-lb>20*3600e3?`<div class="close" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px"><span>Последен архив: <b>${agoTxt(lb)}</b>. Има промени, които не са в архив – ако Chrome се изчисти, ще се загубят.</span><button class="btn primary" id="bak">Архив сега</button></div>`:''})()}
  <input class="t" id="q" placeholder="Търси по клиент, адрес, дизайнер…" value="${esc(S.q)}" style="margin-bottom:12px">
- <div class="cards">${L.map(p=>`<div class="card pc" role="button" tabindex="0" data-p="${p.id}"><canvas data-th="${p.id}"></canvas><div><b>${esc(p.client||'Без име')}</b><span>${esc([p.address,floorTxt(p)].filter(Boolean).join(' · '))}</span><span>${esc(p.date||'')} · ${p.rooms.length} помещ.${p.designer?` <span class="tag">${esc(p.designer)}</span>`:''}</span></div><button class="pdx" data-pdx="${p.id}" aria-label="Изтрий обекта" title="Изтрий обекта"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>`).join('')||'<p class="muted">Няма обекти.</p>'}</div>`;
+ <div class="cards">${L.map(p=>`<div class="card pc" role="button" tabindex="0" data-p="${p.id}"><canvas data-th="${p.id}"></canvas><div><b>${esc(p.client||'Без име')}</b><span>${esc([p.address,floorTxt(p)].filter(Boolean).join(' · '))}</span><span>${esc(p.date||'')} · ${p.rooms.length} помещ.${p.designer?` <span class="tag">${esc(p.designer)}</span>`:''}</span>${!p.fileSaved?'<span class="fst no">не е записан във файл</span>':(p.updated||0)>p.fileSaved+1500?'<span class="fst no">промени след записа във файла</span>':'<span class="fst ok">✓ записан във файл</span>'}</div><button class="pdx" data-pdx="${p.id}" aria-label="Изтрий обекта" title="Изтрий обекта"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>`).join('')||'<p class="muted">Няма обекти.</p>'}</div>`;
  for(const c of $$('[data-th]',m)){const p=L.find(x=>x.id===c.dataset.th);const r=p.rooms.find(x=>x.walls.length);if(r)thumb(c,r)}
  $('#q').oninput=e=>{S.q=e.target.value;showList().then(()=>{const i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)})};
- const bk=$('#bak');if(bk)bk.onclick=()=>exportData();
+ const bk=$('#bak');if(bk)bk.onclick=()=>exportData();$('#ofile').onclick=()=>openObjectFile();
  $('#np').onclick=async()=>{const p={id:uid(),client:'',phone:'',address:'',designer:'',date:today(),notes:'',rooms:[],created:Date.now(),updated:Date.now()};await dbPut('projects',p);await openProject(p.id);projectDlg(true)};
  $$('[data-p]',m).forEach(b=>b.onclick=()=>openProject(b.dataset.p));
  $$('[data-pdx]',m).forEach(b=>b.onclick=async e=>{e.stopPropagation();const p=L.find(x=>x.id===b.dataset.pdx);if(!p||!await ask(`Да изтрия ли „${p.client||'обекта'}“ със всички размери и снимки?`,'Изтрий'))return;for(const ph of await photosOf(p.id))await dbDel('photos',ph.id);await dbDel('projects',p.id);toast('Обектът е изтрит');showList()})}
@@ -1057,6 +1058,27 @@ function agoTxt(t){if(!t)return'никога';const d=Math.floor((Date.now()-t)/
 try{navigator.storage?.persist?.()}catch(e){}
 async function exportData(projects){const all=projects||await dbAll('projects');const ph=[];for(const p of all)ph.push(...await photosOf(p.id));
  const name=projects&&projects.length===1?`KRAFTSPACE - ${clean(projects[0].client||'обект')} - ${today()}.json`:`KRAFTSPACE - архив - ${today()}.json`;const rs=await saveAs(name,JSON.stringify({app:'razmeri',v:2,projects:all,photos:ph}),'application/json','.json','archive');if(rs==='cancel')return;if(rs==='ok')toast('Архивът е записан');if(!projects){BAK.set();if(S.screen==='list')showList()}}
+// ---- обектът като файл в папката на клиента: първия път избираш папката/файла, после „Запази“ пише в същия файл
+const hGet=async id=>{try{return DB.db?.objectStoreNames.contains('handles')?await rq('handles','readonly',o=>o.get(id)):null}catch(e){return null}};
+const hPut=async(id,h)=>{try{if(DB.db?.objectStoreNames.contains('handles'))await rq('handles','readwrite',o=>o.put({id,h}))}catch(e){}};
+async function objData(p){const ph=await photosOf(p.id);return JSON.stringify({app:'razmeri',v:2,kind:'object',projects:[p],photos:ph})}
+const objName=p=>`KRAFTSPACE - ${clean([p.client||'обект',p.address].filter(Boolean).join(' - '))}.json`;
+async function writeHandle(h,data){if(h.queryPermission&&await h.queryPermission({mode:'readwrite'})!=='granted'){if(!h.requestPermission||await h.requestPermission({mode:'readwrite'})!=='granted')throw new Error('perm')}const w=await h.createWritable();await w.write(new Blob([data],{type:'application/json'}));await w.close()}
+async function saveObject(p,asNew){p=p||S.project;if(!p)return;clearTimeout(saveT);await dbPut('projects',p);const stamp=Date.now();p.fileSaved=stamp;const data=await objData(p);
+ if(!canPick()){await saveFile(objName(p),data,'application/json');await dbPut('projects',p);toast('Свален в „Изтегляния“ – премести го в папката на клиента');return}
+ let rec=asNew?null:await hGet(p.id);
+ if(rec?.h){try{await writeHandle(rec.h,data);await dbPut('projects',p);toast('Записан в '+rec.h.name);objUI();return}catch(e){}}
+ try{const h=await showSaveFilePicker({suggestedName:objName(p),id:'obj',startIn:rec?.h||'documents',types:[{description:'KRAFTSPACE обект',accept:{'application/json':['.json']}}]});await writeHandle(h,data);await hPut(p.id,h);await dbPut('projects',p);toast('Записан: '+h.name+' – следващия път „Запази“ пише направо там');objUI()}
+ catch(e){delete p.fileSaved;if(e.name!=='AbortError'){toast('Папката не стана – свалям в „Изтегляния“');p.fileSaved=stamp;await saveFile(objName(p),data,'application/json');await dbPut('projects',p)}}}
+async function openObjectFile(){let f,h=null;
+ if(canPick()&&window.showOpenFilePicker){try{[h]=await showOpenFilePicker({id:'obj',types:[{description:'KRAFTSPACE обект',accept:{'application/json':['.json']}}]});f=await h.getFile()}catch(e){if(e.name==='AbortError')return}}
+ if(!f){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';f=await new Promise(r=>{i.onchange=()=>r(i.files[0]);i.click()});if(!f)return}
+ let d;try{d=JSON.parse(await f.text());if(d.app!=='razmeri')throw 0}catch(e){toast('Файлът не е от KRAFTSPACE');return}
+ for(const p of d.projects){const cur=await rq('projects','readonly',o=>o.get(p.id)).catch(()=>null);
+  if(cur&&(cur.updated||0)>(p.updated||0)+2000&&!await ask(`„${p.client||'Обектът'}“ в таблета е по-нов от файла (${new Date(cur.updated).toLocaleString('bg')} срещу ${new Date(p.updated||0).toLocaleString('bg')}). Да го заменя ли с този от файла?`,'Замени'))continue;
+  for(const ph of await photosOf(p.id))await dbDel('photos',ph.id);await dbPut('projects',p);for(const ph of (d.photos||[]).filter(x=>x.pid===p.id))await dbPut('photos',ph);if(h&&d.projects.length===1)await hPut(p.id,h)}
+ toast(d.projects.length===1?'Обектът е отворен от файла':`Заредени ${d.projects.length} обекта`);if(d.projects.length===1)openProject(d.projects[0].id);else showList()}
+function objUI(){const b=$('#fsave');if(!b||!S.project)return;const p=S.project;const dirty=!p.fileSaved||(p.updated||0)>p.fileSaved+1500;b.classList.toggle('dirty',dirty);b.title=dirty?'Има промени, които не са записани във файла на клиента':'Записан във файла'}
 async function importData(f){try{const d=JSON.parse(await f.text());if(d.app!=='razmeri')throw 0;for(const p of d.projects)await dbPut('projects',p);for(const p of d.photos||[])await dbPut('photos',p);toast(`Заредени ${d.projects.length} обекта`);if(S.screen==='list')showList()}catch(e){toast('Файлът не е архив от KRAFTSPACE')}}
 
 /* =================== НАСТРОЙКИ =================== */
@@ -1077,7 +1099,7 @@ $('#setb').onclick=()=>{const fr=(()=>{try{return self!==top}catch(e){return tru
   $('#cth').onchange=e=>{CFG.theme=e.target.value;saveCfg();applyTheme();drawSoon()};$('#cex').onclick=()=>exportData();$('#cim').onchange=async e=>{if(e.target.files[0])await importData(e.target.files[0]);e.target.value=''}})};
 
 /* =================== СТАРТ =================== */
-(async()=>{await idbOpen();strip();btUI();
+(async()=>{await idbOpen();strip();btUI();$('#fsave').onclick=()=>saveObject();
  try{if(!(await dbAll('projects')).length&&!localStorage.getItem('razmeri-sample')){localStorage.setItem('razmeri-sample','1');
   const r=newRoom('Кухня');r.height=2650;r.start=[0,0];r.closed=true;
   const mk=(ang,dl,len)=>({...newWall({ang,len:dl}),len});r.walls=[mk(0,3600,3620),mk(90,2200,''),mk(180,1200,''),mk(90,700,''),mk(180,2400,''),mk(-90,2900,'')];
