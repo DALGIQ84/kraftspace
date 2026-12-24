@@ -61,10 +61,11 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 #tgt{flex:0 1 auto;max-width:46%;overflow:hidden;text-overflow:ellipsis;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><img src="icons/kraftspace-192.png" alt="" width="40" height="40" style="border-radius:9px;display:block"><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v47</b></small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><img src="icons/kraftspace-192.png" alt="" width="40" height="40" style="border-radius:9px;display:block"><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v48</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt" title="Свържи ролетката" aria-label="Ролетка"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3" fill="currentColor"/><rect x="11.5" y="6" width="9" height="6" rx="1" style="fill:var(--btd,#fff)" opacity=".92"/><circle cx="16" cy="17" r="2.2" style="fill:var(--btd,#fff)" opacity=".92"/><rect x="12" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><rect x="17" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><path d="M16 3V0" stroke="#e8590c" stroke-width="2"/><circle cx="16" cy="1" r="1.3" fill="#e8590c"/></svg></button>
  <div class="meter" id="meter">—<small>мм</small></div>
+ <button class="btn sm" id="syb" hidden aria-label="Синхронизация с QNAP"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/><path class="sy-ok" d="M9.5 13.5l2 2 3.5-4"/></svg></button>
  <button class="btn sm" id="fsave" hidden title="Запази обекта във файла на клиента" aria-label="Запази във файл"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button>
  <button class="btn sm" id="menub" hidden>Меню ▾</button>
  <button class="btn sm" id="setb" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -77,7 +78,7 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px}
 .pc{text-align:left;padding:12px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;cursor:pointer;min-height:110px}
-.pc{position:relative}.fst{font-size:12px!important}.fst.no{color:#c2410c!important}.fst.ok{color:#2f7d32!important}#fsave.dirty{box-shadow:inset 0 -3px 0 #e8590c}.pdx{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}.pdx:hover,.pdx:active{background:#fde8e0;color:#c92a2a}.pc>div{padding-right:34px}
+.pc{position:relative}#syb[data-st=ok]{color:#2f7d32}#syb[data-st=busy],#syb[data-st=wait]{color:#c27c0e}#syb[data-st=busy] svg{animation:sypulse 1s infinite alternate}#syb[data-st=offline]{color:#8a8f94}#syb[data-st=err]{color:#c92a2a}#syb:not([data-st=ok]) .sy-ok{display:none}@keyframes sypulse{to{opacity:.35}}.syc{font-size:12px!important;color:#2f7d32!important}.syc.w{color:#c27c0e!important}.fst{font-size:12px!important}.fst.no{color:#c2410c!important}.fst.ok{color:#2f7d32!important}#fsave.dirty{box-shadow:inset 0 -3px 0 #e8590c}.pdx{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}.pdx:hover,.pdx:active{background:#fde8e0;color:#c92a2a}.pc>div{padding-right:34px}
 .pc canvas{width:96px;height:86px;background:var(--stage);border-radius:6px}
 .pc b{font-size:17px;display:block}.pc span{font-size:13.5px;color:var(--muted);display:block}
 .tag{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 6px;font-size:12px;font-weight:600}
@@ -220,7 +221,7 @@ const flab=(t,f)=>(t.lbl&&t.lbl[f])||(t.pt?FLpt[f]:FL[f]);
 const TURNS=[[90,'Нормален ъгъл 90°'],[-90,'Издаден ъгъл 90°'],[45,'Скос 45°'],[-45,'Издаден скос 45°'],[0,'Направо']];
 
 /* ---------- настройки ---------- */
-let CFG={adv:true,beep:true,theme:''};
+let CFG={adv:true,beep:true,theme:'',syncUrl:'',syncKey:''};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('razmeri-cfg')||'{}'))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('razmeri-cfg',JSON.stringify(CFG))}catch(e){}};
 const applyTheme=()=>{if(CFG.theme)document.documentElement.dataset.theme=CFG.theme;else delete document.documentElement.dataset.theme};applyTheme();
@@ -232,14 +233,18 @@ function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('razmeri'
 function rq(s,m,fn){return new Promise((res,rej)=>{try{const t=DB.db.transaction(s,m);const q=fn(t.objectStore(s));t.oncomplete=()=>res(q?q.result:undefined);t.onerror=()=>rej(t.error)}catch(e){rej(e)}})}
 const dbAll=s=>DB.db?rq(s,'readonly',o=>o.getAll()):Promise.resolve([...DB.mem[s].values()]);
 const dbGet=(s,id)=>DB.db?rq(s,'readonly',o=>o.get(id)):Promise.resolve(DB.mem[s].get(id));
-const dbPut=(s,v)=>DB.db?rq(s,'readwrite',o=>o.put(v)):Promise.resolve(DB.mem[s].set(v.id,v));
-const dbDel=(s,id)=>DB.db?rq(s,'readwrite',o=>o.delete(id)):Promise.resolve(DB.mem[s].delete(id));
+const dbPut0=(s,v)=>DB.db?rq(s,'readwrite',o=>o.put(v)):Promise.resolve(DB.mem[s].set(v.id,v));
+const dbDel0=(s,id)=>DB.db?rq(s,'readwrite',o=>o.delete(id)):Promise.resolve(DB.mem[s].delete(id));
+// снимка сменена → обектът има промени за качване в QNAP
+const phTouch=pid=>{if(SY.pulling)return;if(S.project&&S.project.id===pid)save()};
+const dbPut=(s,v)=>dbPut0(s,v).then(r=>{if(s==='photos')phTouch(v.pid);return r});
+const dbDel=(s,id)=>{if(s==='photos'&&!SY.pulling&&S.project)return dbGet('photos',id).then(ph=>dbDel0(s,id).then(r=>{if(ph)phTouch(ph.pid);return r}));return dbDel0(s,id)};
 const photosOf=pid=>DB.db?rq('photos','readonly',o=>o.index('pid').getAll(pid)):Promise.resolve([...DB.mem.photos.values()].filter(p=>p.pid===pid));
 
 /* ---------- състояние ---------- */
 const S={screen:'list',project:null,rid:null,mode:'plan',wid:null,pskid:null,sel:null,tool:'sel',reg:new Map(),active:null,last:[],q:'',undo:{},views:{}};
 const room=()=>S.project?.rooms.find(r=>r.id===S.rid);
-let saveT;function save(){const p=S.project;if(!p)return;try{resolveEls(p)}catch(e){}p.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>dbPut('projects',p).catch(()=>toast('Записът не успя')),250);objUI()}
+let saveT;function save(){const p=S.project;if(!p)return;try{resolveEls(p)}catch(e){}p.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>dbPut0('projects',p).catch(()=>toast('Записът не успя')),250);objUI();sySoon()}
 function buildReg(){const r=new Map(),p=S.project;if(!p)return;r.set(p.id,p);for(const rm of p.rooms){r.set(rm.id,rm);for(const w of rm.walls){r.set(w.id,w);for(const a of[...w.ed,...w.et])r.set(a.id,a)}for(const a of[...rm.els,...rm.dims,...rm.texts,...(rm.diags||[])])r.set(a.id,a);for(const k of rm.psk){r.set(k.id,k);for(const a of[...k.dims,...k.texts])r.set(a.id,a)}}S.reg=r}
 const newRoom=name=>({id:uid(),name,height:'',start:[0,0],walls:[],closed:false,els:[],dims:[],pens:[],texts:[],psk:[],notes:'',diags:[]});
 const newWall=s=>({id:uid(),len:'',ang:s.ang,dl:s.len,notes:'',ed:[],ep:[],et:[]});
@@ -886,15 +891,15 @@ async function show3D(){const r=room();const host=$('#v3');stop3D();host.innerHT
 async function showList(){S.screen='list';document.body.classList.remove('app');compactBars(false);stop3D();$('#ed').hidden=true;$('#rep').hidden=true;const m=$('#list');m.hidden=false;crumb();
  const all=(await dbAll('projects')).sort((a,b)=>(b.updated||0)-(a.updated||0));const q=S.q.toLowerCase();const L=all.filter(p=>!q||[p.client,p.address,p.designer,p.phone].join(' ').toLowerCase().includes(q));
  m.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h1 class="h1">Обекти</h1><div style="display:flex;gap:8px"><button class="btn" id="ofile">Отвори файл…</button><button class="btn primary" id="np">＋ Нов обект</button></div></div>
- ${(()=>{const lb=BAK.get(),mx=Math.max(0,...all.map(p=>p.updated||0));return all.length&&mx>lb&&Date.now()-lb>20*3600e3?`<div class="close" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px"><span>Последен архив: <b>${agoTxt(lb)}</b>. Има промени, които не са в архив – ако Chrome се изчисти, ще се загубят.</span><button class="btn primary" id="bak">Архив сега</button></div>`:''})()}
+ ${(()=>{const lb=BAK.get(),mx=Math.max(0,...all.map(p=>p.updated||0));return !(syncOn()&&SY.state==='ok')&&all.length&&mx>lb&&Date.now()-lb>20*3600e3?`<div class="close" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px"><span>Последен архив: <b>${agoTxt(lb)}</b>. Има промени, които не са в архив – ако Chrome се изчисти, ще се загубят.</span><button class="btn primary" id="bak">Архив сега</button></div>`:''})()}
  <input class="t" id="q" placeholder="Търси по клиент, адрес, дизайнер…" value="${esc(S.q)}" style="margin-bottom:12px">
- <div class="cards">${L.map(p=>`<div class="card pc" role="button" tabindex="0" data-p="${p.id}"><canvas data-th="${p.id}"></canvas><div><b>${esc(p.client||'Без име')}</b><span>${esc([p.address,floorTxt(p)].filter(Boolean).join(' · '))}</span><span>${esc(p.date||'')} · ${p.rooms.length} помещ.${p.designer?` <span class="tag">${esc(p.designer)}</span>`:''}</span>${!p.fileSaved?'<span class="fst no">не е записан във файл</span>':(p.updated||0)>p.fileSaved+1500?'<span class="fst no">промени след записа във файла</span>':'<span class="fst ok">✓ записан във файл</span>'}</div><button class="pdx" data-pdx="${p.id}" aria-label="Изтрий обекта" title="Изтрий обекта"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>`).join('')||'<p class="muted">Няма обекти.</p>'}</div>`;
+ <div class="cards">${L.map(p=>`<div class="card pc" role="button" tabindex="0" data-p="${p.id}"><canvas data-th="${p.id}"></canvas><div><b>${esc(p.client||'Без име')}</b><span>${esc([p.address,floorTxt(p)].filter(Boolean).join(' · '))}</span><span>${esc(p.date||'')} · ${p.rooms.length} помещ.${p.designer?` <span class="tag">${esc(p.designer)}</span>`:''}</span>${!p.fileSaved?'<span class="fst no">не е записан във файл</span>':(p.updated||0)>p.fileSaved+1500?'<span class="fst no">промени след записа във файла</span>':'<span class="fst ok">✓ записан във файл</span>'}${syncOn()&&p.id!=='primer-obekt'?(syDirty(p)?'<span class="syc w">⇡ чака качване в QNAP</span>':'<span class="syc">☁ на QNAP</span>'):''}</div><button class="pdx" data-pdx="${p.id}" aria-label="Изтрий обекта" title="Изтрий обекта"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>`).join('')||'<p class="muted">Няма обекти.</p>'}</div>`;
  for(const c of $$('[data-th]',m)){const p=L.find(x=>x.id===c.dataset.th);const r=p.rooms.find(x=>x.walls.length);if(r)thumb(c,r)}
  $('#q').oninput=e=>{S.q=e.target.value;showList().then(()=>{const i=$('#q');i.focus();i.setSelectionRange(i.value.length,i.value.length)})};
  const bk=$('#bak');if(bk)bk.onclick=()=>exportData();$('#ofile').onclick=()=>openObjectFile();
  $('#np').onclick=async()=>{const p={id:uid(),client:'',phone:'',address:'',designer:'',date:today(),notes:'',rooms:[],created:Date.now(),updated:Date.now()};await dbPut('projects',p);await openProject(p.id);projectDlg(true)};
  $$('[data-p]',m).forEach(b=>b.onclick=()=>openProject(b.dataset.p));
- $$('[data-pdx]',m).forEach(b=>b.onclick=async e=>{e.stopPropagation();const p=L.find(x=>x.id===b.dataset.pdx);if(!p||!await ask(`Да изтрия ли „${p.client||'обекта'}“ със всички размери и снимки?`,'Изтрий'))return;for(const ph of await photosOf(p.id))await dbDel('photos',ph.id);await dbDel('projects',p.id);toast('Обектът е изтрит');showList()})}
+ $$('[data-pdx]',m).forEach(b=>b.onclick=async e=>{e.stopPropagation();const p=L.find(x=>x.id===b.dataset.pdx);if(!p||!await ask(`Да изтрия ли „${p.client||'обекта'}“ със всички размери и снимки?`,'Изтрий'))return;for(const ph of await photosOf(p.id))await dbDel('photos',ph.id);await dbDel('projects',p.id);syDeleteRemote(p.id);toast('Обектът е изтрит');showList()})}
 function thumb(c,r){const d=2;c.width=96*d;c.height=86*d;const x=c.getContext('2d');const G=geo(r);const xs=[],ys=[];G.ws.forEach(q=>{xs.push(q.p0[0],q.p1[0]);ys.push(q.p0[1],q.p1[1])});
  const b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];const s=Math.min((c.width-24)/Math.max(b[2]-b[0],1),(c.height-24)/Math.max(b[3]-b[1],1));
  x.setTransform(s,0,0,s,c.width/2-(b[0]+b[2])/2*s,c.height/2-(b[1]+b[3])/2*s);x.strokeStyle=css('--wall');x.lineWidth=5/s;x.lineCap='square';x.beginPath();G.ws.forEach((q,i)=>{if(!i)x.moveTo(...q.p0);x.lineTo(...q.p1)});x.stroke()}
@@ -909,7 +914,7 @@ function projectDlg(isNew){const p=S.project;dbAll('projects').then(all=>{const 
  <div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px;flex-wrap:wrap"><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="pexp">Архив на обекта</button><button class="btn sure" id="pdel">Изтрий обекта</button></div><button class="btn primary" id="pok">Готово</button></div>`,b=>{
   setTimeout(()=>{if(isNew)$('#modal input.t')?.focus()},50);const lf=$('#plift');if(lf)lf.onchange=()=>{p.lift=lf.checked;save()};
   $('#pok').onclick=()=>{closeModal();crumb();if(!p.rooms.length)addRoom()};$('#pexp').onclick=()=>exportData([p]);
-  $('#pdel').onclick=async()=>{if(!await ask(`Да изтрия ли „${p.client||'обекта'}“ със всички размери и снимки?`,'Изтрий'))return;for(const ph of await photosOf(p.id))await dbDel('photos',ph.id);await dbDel('projects',p.id);S.project=null;showList()}})})}
+  $('#pdel').onclick=async()=>{if(!await ask(`Да изтрия ли „${p.client||'обекта'}“ със всички размери и снимки?`,'Изтрий'))return;for(const ph of await photosOf(p.id))await dbDel('photos',ph.id);await dbDel('projects',p.id);syDeleteRemote(p.id);S.project=null;showList()}})})}
 $('#home').onclick=()=>{if(S.screen!=='list')showList()};
 addEventListener('popstate',()=>{if(S.screen==='report'){S.screen='edit';$('#rep').hidden=true;$('#ed').hidden=false;document.body.classList.add('app');compactBars(true);crumb();refresh()}else if(S.screen==='edit')showList()});
 
@@ -1079,6 +1084,55 @@ async function openObjectFile(f0,h0){let f=f0||null,h=h0||null;
   for(const ph of await photosOf(p.id))await dbDel('photos',ph.id);await dbPut('projects',p);for(const ph of (d.photos||[]).filter(x=>x.pid===p.id))await dbPut('photos',ph);if(h&&d.projects.length===1)await hPut(p.id,h)}
  toast(d.projects.length===1?'Обектът е отворен от '+(f.name||'файла'):`Заредени ${d.projects.length} обекта`);if(d.projects.length===1)openProject(d.projects[0].id);else showList()}
 function objUI(){const b=$('#fsave');if(!b||!S.project)return;const p=S.project;const dirty=!p.fileSaved||(p.updated||0)>p.fileSaved+1500;b.classList.toggle('dirty',dirty);b.title=dirty?'Има промени, които не са записани във файла на клиента':'Записан във файла'}
+// ================= СИНХРОНИЗАЦИЯ С QNAP (KRAFT-СКЛАД) =================
+// Обектът се пази в устройството (работи и без интернет). Когато има връзка – качва промените и сваля чуждите.
+// p.syncBase = версията (updated) на склада, която устройството последно е видяло/качило.
+const SY={state:'off',busy:false,pulling:false,last:0,err:'',timer:null,again:false};
+const syncOn=()=>!!(CFG.syncUrl&&CFG.syncKey);
+const syBase=()=>CFG.syncUrl.replace(/\/+$/,'');
+const syDirty=p=>(p.updated||0)!==(p.syncBase||0);
+const delQ={get(){try{return JSON.parse(localStorage.getItem('ks-delq')||'[]')}catch(e){return[]}},set(a){try{localStorage.setItem('ks-delq',JSON.stringify(a))}catch(e){}}};
+async function syFetch(path,opt={}){const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),opt.timeout||60000);
+ try{const r=await fetch(syBase()+path,{...opt,signal:ctl.signal,headers:{'Authorization':'Bearer '+CFG.syncKey,...(opt.body?{'Content-Type':'application/json'}:{})}});return r}finally{clearTimeout(t)}}
+function syUI(){const b=$('#syb');if(!b)return;b.hidden=!syncOn();b.dataset.st=SY.state;
+ b.title={ok:'QNAP: всичко е качено'+(SY.last?' · '+new Date(SY.last).toLocaleTimeString('bg',{hour:'2-digit',minute:'2-digit'}):''),busy:'QNAP: синхронизирам…',wait:'QNAP: има промени за качване',offline:'Няма връзка с QNAP – пази се в устройството, ще се качи после',err:'QNAP: '+SY.err,off:'QNAP не е настроен'}[SY.state]||''}
+function sySoon(ms=3500){if(!syncOn())return;clearTimeout(SY.timer);SY.timer=setTimeout(()=>syncNow(),ms);if(SY.state==='ok'){SY.state='wait';syUI()}}
+async function syPut(p,force){const data=await objData(p);const sent=p.updated||0;
+ const r=await syFetch(`/api/objects/${encodeURIComponent(p.id)}?base=${p.syncBase||0}${force?'&force=1':''}`,{method:'PUT',body:data,timeout:180000});
+ if(r.status===409)return'conflict';if(!r.ok)throw new Error('качване '+r.status);
+ const cur=S.project&&S.project.id===p.id?S.project:p;cur.syncBase=sent;p.syncBase=sent;await dbPut0('projects',cur);return'ok'}
+async function syGet(id){const r=await syFetch('/api/objects/'+encodeURIComponent(id),{timeout:180000});if(!r.ok)throw new Error('сваляне '+r.status);
+ const d=await r.json();const p=d.projects[0];p.syncBase=p.updated||0;SY.pulling=true;
+ try{for(const ph of await photosOf(p.id))await dbDel0('photos',ph.id);for(const ph of d.photos||[])await dbPut0('photos',ph);await dbPut0('projects',p)}finally{SY.pulling=false}
+ if(S.project&&S.project.id===p.id){const keep={rid:S.rid,mode:S.mode,wid:S.wid};S.project=p;buildReg();S.rid=p.rooms.find(x=>x.id===keep.rid)?keep.rid:p.rooms[0]?.id||null;S.views={};imgC?.clear?.();refresh();toast('Обектът е обновен от друго устройство')}
+ return p}
+async function syncNow(manual){if(!syncOn()){SY.state='off';syUI();return}
+ if(SY.busy){SY.again=true;return}
+ if(navigator.onLine===false){SY.state='offline';syUI();return}
+ SY.busy=true;SY.state='busy';syUI();let changedList=false;
+ try{const r=await syFetch('/api/objects',{timeout:20000});if(r.status===401)throw new Error('грешен ключ');if(!r.ok)throw new Error('склад '+r.status);
+  const {objects,deleted}=await r.json();const R=new Map(objects.map(o=>[o.id,o]));
+  // изтрити тук → изтрий и на склада
+  const dq=delQ.get();for(const id of dq.slice()){const x=await syFetch('/api/objects/'+encodeURIComponent(id),{method:'DELETE'});if(x.ok){dq.splice(dq.indexOf(id),1);R.delete(id)}}delQ.set(dq);
+  const local=await dbAll('projects');
+  for(const L0 of local){const L=S.project&&S.project.id===L0.id?S.project:L0;const rm=R.get(L.id);
+   if(!rm&&deleted&&deleted[L.id]&&!syDirty(L)){for(const ph of await photosOf(L.id))await dbDel0('photos',ph.id);await dbDel0('projects',L.id);changedList=true;if(S.project&&S.project.id===L.id){S.project=null;showList();toast('Обектът е изтрит от друго устройство')}continue}
+   if(!rm){if(syDirty(L)||!L.syncBase){await syPut(L,true);changedList=true}continue}
+   if(rm.updated===(L.syncBase||0)){if(syDirty(L)){const res=await syPut(L);if(res==='conflict')SY.again=true;changedList=true}continue}
+   if(rm.updated===(L.updated||0)){if(L.syncBase!==rm.updated){L.syncBase=rm.updated;await dbPut0('projects',L)}continue}
+   // складът има по-нова версия
+   if(!syDirty(L)){await syGet(L.id);changedList=true;continue}
+   // и двете устройства са променили – пазя и двете: моята версия става копие
+   const cp=JSON.parse(JSON.stringify(L));cp.id=uid();cp.client=(L.client||'Обект')+' (копие – промени и на друго устройство)';cp.syncBase=0;cp.updated=Date.now();cp.created=Date.now();
+   for(const ph of await photosOf(L.id))await dbPut0('photos',{...ph,id:uid(),pid:cp.id});await dbPut0('projects',cp);
+   await syGet(L.id);await syPut(cp,true);changedList=true;toast('„'+(L.client||'Обект')+'“ е променен и на друго устройство – твоята версия е запазена като копие')}
+  // нови от другите устройства
+  const have=new Set(local.map(x=>x.id));for(const o of objects){if(!have.has(o.id)&&!dq.includes(o.id)){await syGet(o.id);changedList=true}}
+  SY.state='ok';SY.err='';SY.last=Date.now();if(manual)toast('Синхронизирано с QNAP')}
+ catch(e){SY.err=e.name==='AbortError'?'няма отговор':String(e.message||e);SY.state=/Failed to fetch|NetworkError|няма отговор/.test(SY.err)?'offline':'err';if(manual)toast(SY.state==='offline'?'Няма връзка с QNAP – обектите са в устройството, ще се качат после':'QNAP: '+SY.err)}
+ finally{SY.busy=false;syUI();if(changedList&&S.screen==='list')showList();if(SY.again){SY.again=false;sySoon(1500)}}}
+async function syDeleteRemote(id){if(!syncOn())return;const dq=delQ.get();if(!dq.includes(id))dq.push(id);delQ.set(dq);sySoon(500)}
+async function syTest(url,key){try{const r=await fetch(url.replace(/\/+$/,'')+'/api/ping',{headers:{Authorization:'Bearer '+key}});const j=await r.json();if(j.app!=='kraft-sklad')return'Това не е KRAFT-СКЛАД';return j.auth?`Връзката е наред – на склада има ${j.objects} обекта`:'Връзка има, но ключът е грешен'}catch(e){return location.protocol==='https:'&&/^http:/.test(url)?'Адресът трябва да е https://':'Няма връзка с този адрес'}}
 async function importData(f){try{const d=JSON.parse(await f.text());if(d.app!=='razmeri')throw 0;for(const p of d.projects)await dbPut('projects',p);for(const p of d.photos||[])await dbPut('photos',p);toast(`Заредени ${d.projects.length} обекта`);if(S.screen==='list')showList()}catch(e){toast('Файлът не е архив от KRAFTSPACE')}}
 
 /* =================== НАСТРОЙКИ =================== */
@@ -1089,6 +1143,11 @@ $('#setb').onclick=()=>{const fr=(()=>{try{return self!==top}catch(e){return tru
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn" id="ctst">Пробен размер 1234</button><button class="btn" id="chlp">Помощ за свързване</button><button class="btn" id="ccp">Копирай дневника</button></div>
  <textarea id="btlog" readonly style="min-height:130px;font:12px var(--f-mono)">${esc(BT.log.join('\n'))}</textarea>
  <p class="cap" style="margin-top:14px">Изглед</p><select id="cth"><option value="">Като системата</option><option value="light" ${CFG.theme==='light'?'selected':''}>Светъл</option><option value="dark" ${CFG.theme==='dark'?'selected':''}>Тъмен</option></select>
+ <p class="cap" style="margin-top:14px">Синхронизация с QNAP (всички устройства виждат обектите)</p>
+ <label class="f">Адрес на склада<input class="t" id="syu" placeholder="https://….myqnapcloud.com:8787" value="${esc(CFG.syncUrl||'')}"></label>
+ <label class="f">Ключ<input class="t" id="syk" type="password" placeholder="ключът от настройката на QNAP" value="${esc(CFG.syncKey||'')}"></label>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn" id="syt">Провери връзката</button><button class="btn primary" id="sys">Запази и синхронизирай</button></div>
+ <p id="sym" style="margin:0 0 6px;font-size:14px">${syncOn()?'Състояние: <b>'+esc($('#syb')?.title||'')+'</b>':'Не е настроено – обектите са само в това устройство.'}</p>
  <p class="cap" style="margin-top:14px">Данни</p><p style="margin:0 0 8px;font-size:14px">Данните са в браузъра на това устройство. Последен архив на всичко: <b>${agoTxt(BAK.get())}</b>. Когато има промени, програмата ти напомня веднъж на ден в списъка с обекти.</p>
  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" id="cex">Архив на всичко</button><label class="btn file">Зареди архив<input type="file" accept=".json,application/json" id="cim"></label></div>
  ${DB.db?'':'<p style="color:var(--warn)">Тук браузърът не пази данните след затваряне – изтегли архив!</p>'}
@@ -1096,10 +1155,10 @@ $('#setb').onclick=()=>{const fr=(()=>{try{return self!==top}catch(e){return tru
   $('#cadv').onchange=e=>{CFG.adv=e.target.checked;saveCfg()};$('#cbp').onchange=e=>{CFG.beep=e.target.checked;saveCfg()};
   $('#ctst').onclick=()=>{closeModal();try{AC=AC||new AudioContext();AC.resume()}catch(e){}onMeasure(1234)};$('#chlp').onclick=btHelp;
   $('#ccp').onclick=()=>navigator.clipboard?.writeText(BT.log.join('\n')).then(()=>toast('Копирано'),()=>toast('Маркирай и копирай ръчно'));
-  $('#cth').onchange=e=>{CFG.theme=e.target.value;saveCfg();applyTheme();drawSoon()};$('#cex').onclick=()=>exportData();$('#cim').onchange=async e=>{if(e.target.files[0])await importData(e.target.files[0]);e.target.value=''}})};
+  $('#cth').onchange=e=>{CFG.theme=e.target.value;saveCfg();applyTheme();drawSoon()};$('#cex').onclick=()=>exportData();$('#syt').onclick=async()=>{$('#sym').textContent='Проверявам…';$('#sym').textContent=await syTest($('#syu').value.trim(),$('#syk').value.trim())};$('#sys').onclick=async()=>{CFG.syncUrl=$('#syu').value.trim();CFG.syncKey=$('#syk').value.trim();saveCfg();$('#sym').textContent=CFG.syncUrl?'Синхронизирам…':'Синхронизацията е изключена';syUI();if(CFG.syncUrl){await syncNow(true);$('#sym').textContent=SY.state==='ok'?'Готово – синхронизирано':($('#syb')?.title||'')}};$('#cim').onchange=async e=>{if(e.target.files[0])await importData(e.target.files[0]);e.target.value=''}})};
 
 /* =================== СТАРТ =================== */
-(async()=>{await idbOpen();strip();btUI();// вграден в KRAFTPROJECT: той приема двойния клик и подава файла тук
+(async()=>{await idbOpen();strip();btUI();$('#syb').onclick=()=>syncNow(true);syUI();addEventListener('online',()=>sySoon(800));addEventListener('offline',()=>{if(syncOn()){SY.state='offline';syUI()}});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sySoon(500)});setInterval(()=>{if(document.visibilityState==='visible'&&!SY.busy)syncNow()},30000);setTimeout(()=>syncNow(),1200);// вграден в KRAFTPROJECT: той приема двойния клик и подава файла тук
 window.addEventListener('message',async ev=>{if(ev.origin!==location.origin)return;const d=ev.data||{};if(d.type!=='kraftspace-open')return;try{const f=d.file||(d.handle&&await d.handle.getFile());if(f)await openObjectFile(f,d.handle||null)}catch(e){toast('Файлът не се отвори')}});
 try{if(window.parent!==window)window.parent.postMessage({type:'kraftspace-ready'},location.origin)}catch(e){}
 try{if('launchQueue'in window)launchQueue.setConsumer(async lp=>{for(const fh of lp.files||[]){const f=await fh.getFile();await openObjectFile(f,fh)}})}catch(e){}$('#fsave').onclick=()=>saveObject();
@@ -1107,7 +1166,7 @@ try{if('launchQueue'in window)launchQueue.setConsumer(async lp=>{for(const fh of
   const r=newRoom('Кухня');r.height=2650;r.start=[0,0];r.closed=true;
   const mk=(ang,dl,len)=>({...newWall({ang,len:dl}),len});r.walls=[mk(0,3600,3620),mk(90,2200,''),mk(180,1200,''),mk(90,700,''),mk(180,2400,''),mk(-90,2900,'')];
   const w=r.walls;r.els.push({id:uid(),type:'window',wall:w[0].id,pf:.3,x:1150,w:1400,h:1450,y:900,d:'',note:''},{id:uid(),type:'water',wall:w[0].id,pf:.55,x:1850,y:450,w:'',h:'',d:'',note:'студена/топла'},{id:uid(),type:'socket',wall:w[1].id,pf:.4,x:'',y:1100,w:'',h:'',d:'',note:'двоен'},{id:uid(),type:'door',wall:w[4].id,pf:.55,x:'',w:900,h:2050,y:'',d:'',note:''},{id:uid(),type:'radiator',wall:w[5].id,pf:.3,x:'',w:'',h:'',y:'',d:'',note:''});
-  await dbPut('projects',{id:uid(),client:'Пример – може да се изтрие',phone:'',address:'ул. Примерна 1',designer:'',date:today(),notes:'Пример: първата стена е мерена, другите са по рисунката.',rooms:[r],created:Date.now(),updated:Date.now()})}}catch(e){}
+  await dbPut0('projects',{id:'primer-obekt',syncBase:1,client:'Пример – може да се изтрие',phone:'',address:'ул. Примерна 1',designer:'',date:today(),notes:'Пример: първата стена е мерена, другите са по рисунката.',rooms:[r],created:1,updated:1})}}catch(e){}
  showList();btAuto();
  try{if('serviceWorker' in navigator&&location.protocol==='https:'&&self===top)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}catch(e){}})();
 }

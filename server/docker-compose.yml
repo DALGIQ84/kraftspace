@@ -1,0 +1,19 @@
+# KRAFT-СКЛАД за Container Station (QNAP) → „Създай“ → „Приложение“ → постави това
+# Смени KRAFT_KEY с твоя ключ и пътя /share/KRAFT с папката на NAS-а, където да са обектите.
+services:
+  kraft-sklad:
+    image: node:22-alpine
+    container_name: kraft-sklad
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "kraft-sklad.js"]
+    environment:
+      KRAFT_KEY: "СМЕНИ-МЕ-дълъг-ключ"
+      ALLOW_ORIGINS: "https://dalgiq84.github.io"
+      DATA_DIR: /data
+      PORT: "8787"
+    volumes:
+      - /share/KRAFT:/data
+      - /share/KRAFT/.kraft-sklad:/app
+    ports:
+      - "8787:8787"
