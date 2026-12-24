@@ -61,7 +61,7 @@ body.app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}bo
 #tgt{flex:0 1 auto;max-width:46%;overflow:hidden;text-overflow:ellipsis;margin-left:auto;color:var(--mark);font-weight:600;padding-left:12px;white-space:nowrap}
 </style>
 <header class="top">
- <button class="brand" id="home" aria-label="Към обектите"><img src="icons/kraftspace-192.png" alt="" width="40" height="40" style="border-radius:9px;display:block"><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v48</b></small></span></button>
+ <button class="brand" id="home" aria-label="Към обектите"><img src="icons/kraftspace-192.png" alt="" width="40" height="40" style="border-radius:9px;display:block"><span>KRAFTSPACE<small>М Плюс Мебели · <b id="ver">v49</b></small></span></button>
  <div class="crumb" id="crumb"></div>
  <button class="btn" id="bt" title="Свържи ролетката" aria-label="Ролетка"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3" fill="currentColor"/><rect x="11.5" y="6" width="9" height="6" rx="1" style="fill:var(--btd,#fff)" opacity=".92"/><circle cx="16" cy="17" r="2.2" style="fill:var(--btd,#fff)" opacity=".92"/><rect x="12" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><rect x="17" y="21.5" width="3" height="2" rx=".6" style="fill:var(--btd,#fff)" opacity=".8"/><path d="M16 3V0" stroke="#e8590c" stroke-width="2"/><circle cx="16" cy="1" r="1.3" fill="#e8590c"/></svg></button>
  <div class="meter" id="meter">—<small>мм</small></div>
@@ -1018,7 +1018,7 @@ async function pdfAction(mode){if(pdfBusy)return;pdfBusy=true;const p=S.project;
 /* =================== КЪМ KRAFTPLAN (.kspace) =================== */
 const KP_MAP={window:'window',door:'door',doorwin:'balcony',column:'column',radiator:'radiator',water:'water',socket:'power',switch:'power',vent:'duct'};
 function kspaceData(p){return{format:'kraftspace-rooms',v:1,app:'KRAFTSPACE',created:new Date().toISOString(),
- project:{title:[p.client||'Обект',p.address].filter(Boolean).join(' – '),client:p.client||'',phone:p.phone||'',address:p.address||'',designer:p.designer||'',date:p.date||'',floor:p.floor??'',lift:!!p.lift,notes:p.notes||''},
+ project:{id:p.id,title:[p.client||'Обект',p.address].filter(Boolean).join(' – '),client:p.client||'',phone:p.phone||'',address:p.address||'',designer:p.designer||'',date:p.date||'',floor:p.floor??'',lift:!!p.lift,notes:p.notes||''},
  rooms:p.rooms.filter(r=>r.walls.length).map(r=>{const G=geo(r),sc=G.sc;
   // стените по часовниковата стрелка, както ги пази KRAFTPLAN (отвътре стената е вдясно; „от ляво“ = от началото на стената)
   const W=G.cw?G.ws:[...G.ws].reverse();const P0=gw=>G.cw?gw.p0:gw.p1,P1=gw=>G.cw?gw.p1:gw.p0;const rr=p=>[R(p[0]*sc),R(p[1]*sc)];
@@ -1036,7 +1036,7 @@ function kspaceData(p){return{format:'kraftspace-rooms',v:1,app:'KRAFTSPACE',cre
      else if(kt==='column'){it.h=num(e.h)!=null?R(num(e.h)):0;it.z=R(ev(e,'y'));it.d=R(num(e.d)??t.def.d??300)}
      else if(kt==='radiator'){it.h=R(ev(e,'h'));it.z=R(ev(e,'y'));it.d=R(ev(e,'d'))}}
     items.push(it)}});
-  return{name:r.name,h:R(H_(r)),open,pts:pts2,wallNotes:notes,items,notes:r.notes||'',
+  return{id:r.id,name:r.name,h:R(H_(r)),open,pts:pts2,wallNotes:notes,items,notes:r.notes||'',
    dims:r.dims.filter(d=>num(d.v)!=null).map(d=>({label:d.lb||'',v:num(d.v)})),
    walls:W.map(gw=>({len:R(gw.L),measured:gw.meas}))}})}}
 async function exportKspace(){const p=S.project;const d=kspaceData(p);if(!d.rooms.length){toast('Няма нарисувани стаи');return}
@@ -1081,7 +1081,10 @@ async function openObjectFile(f0,h0){let f=f0||null,h=h0||null;
  let d;try{d=JSON.parse(await f.text());if(d.app!=='razmeri')throw 0}catch(e){toast('Файлът не е от KRAFTSPACE');return}
  for(const p of d.projects){const cur=await rq('projects','readonly',o=>o.get(p.id)).catch(()=>null);
   if(cur&&(cur.updated||0)>(p.updated||0)+2000&&!await ask(`„${p.client||'Обектът'}“ в таблета е по-нов от файла (${new Date(cur.updated).toLocaleString('bg')} срещу ${new Date(p.updated||0).toLocaleString('bg')}). Да го заменя ли с този от файла?`,'Замени'))continue;
+  // отворената от файла версия е промяна на това устройство: syncBase – от обекта, който е бил тук (иначе 0), за да не я смени синхронизацията с „по-новата“ от склада
+  if(cur){p.syncBase=cur.syncBase||0;p.updated=Date.now()}else p.syncBase=0;
   for(const ph of await photosOf(p.id))await dbDel('photos',ph.id);await dbPut('projects',p);for(const ph of (d.photos||[]).filter(x=>x.pid===p.id))await dbPut('photos',ph);if(h&&d.projects.length===1)await hPut(p.id,h)}
+ if(typeof sySoon==='function')sySoon(800);
  toast(d.projects.length===1?'Обектът е отворен от '+(f.name||'файла'):`Заредени ${d.projects.length} обекта`);if(d.projects.length===1)openProject(d.projects[0].id);else showList()}
 function objUI(){const b=$('#fsave');if(!b||!S.project)return;const p=S.project;const dirty=!p.fileSaved||(p.updated||0)>p.fileSaved+1500;b.classList.toggle('dirty',dirty);b.title=dirty?'Има промени, които не са записани във файла на клиента':'Записан във файла'}
 // ================= СИНХРОНИЗАЦИЯ С QNAP (KRAFT-СКЛАД) =================
@@ -1168,7 +1171,7 @@ try{if('launchQueue'in window)launchQueue.setConsumer(async lp=>{for(const fh of
   const w=r.walls;r.els.push({id:uid(),type:'window',wall:w[0].id,pf:.3,x:1150,w:1400,h:1450,y:900,d:'',note:''},{id:uid(),type:'water',wall:w[0].id,pf:.55,x:1850,y:450,w:'',h:'',d:'',note:'студена/топла'},{id:uid(),type:'socket',wall:w[1].id,pf:.4,x:'',y:1100,w:'',h:'',d:'',note:'двоен'},{id:uid(),type:'door',wall:w[4].id,pf:.55,x:'',w:900,h:2050,y:'',d:'',note:''},{id:uid(),type:'radiator',wall:w[5].id,pf:.3,x:'',w:'',h:'',y:'',d:'',note:''});
   await dbPut0('projects',{id:'primer-obekt',syncBase:1,client:'Пример – може да се изтрие',phone:'',address:'ул. Примерна 1',designer:'',date:today(),notes:'Пример: първата стена е мерена, другите са по рисунката.',rooms:[r],created:1,updated:1})}}catch(e){}
  showList();btAuto();
- try{if('serviceWorker' in navigator&&location.protocol==='https:'&&self===top)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}catch(e){}})();
+ try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}catch(e){}})();
 }
 </script>
 </body>
