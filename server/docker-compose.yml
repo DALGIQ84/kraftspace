@@ -14,6 +14,6 @@ services:
       PORT: "8787"
     volumes:
       - /share/KRAFT-DANNI:/data
-      - /share/KRAFT-DANNI/.kraft-sklad:/app
+      - /share/KRAFT-DANNI/kraft-sklad-app:/app
     ports:
       - "8787:8787"

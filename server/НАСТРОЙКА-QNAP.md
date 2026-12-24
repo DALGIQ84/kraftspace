@@ -7,7 +7,7 @@
 
 ## 1. Папка на NAS-а
 Ползва споделената папка **KRAFT-DANNI** (там е и `kraftoffer`).
-В нея създай папка **.kraft-sklad** и качи вътре **kraft-sklad.js** (от тази папка `server/` в хранилището kraftspace).
+В нея създай папка **kraft-sklad-app** (без точка – папките с точка File Station ги крие) и качи вътре **kraft-sklad.js** (от тази папка `server/` в хранилището kraftspace).
 
 ## 2. Container Station
 App Center → инсталирай **Container Station** (ако го няма).
